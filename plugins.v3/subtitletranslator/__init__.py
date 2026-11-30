@@ -406,7 +406,7 @@ class _ChatClient:
                     changed = True
             if changed:
                 response = self.client.post(f"{self.base_url}/chat/completions", headers=headers, json=payload)
-        response.raise_for_status()
+        _raise_for_status(response)
         data = response.json()
         choice = (data.get("choices") or [{}])[0]
         return ((choice.get("message") or {}).get("content") or "").strip()
@@ -423,13 +423,28 @@ class _ChatClient:
         if response.status_code == 400 and "thinking" in (response.text or "").lower():
             payload.pop("generationConfig", None)
             response = self.client.post(url, params={"key": self.api_key}, json=payload)
-        response.raise_for_status()
+        _raise_for_status(response)
         data = response.json()
         candidates = data.get("candidates") or []
         if not candidates:
             raise ValueError("Gemini 未返回候选结果")
         parts = ((candidates[0].get("content") or {}).get("parts") or [])
         return "".join(part.get("text", "") for part in parts).strip()
+
+
+def _raise_for_status(response: Any) -> None:
+    """非 2xx 时抛出带上游错误信息的异常，便于在设置页直接看到原因。"""
+    status = getattr(response, "status_code", 0)
+    if status and status < 400:
+        return
+    detail = ""
+    try:
+        payload = response.json()
+        error = payload.get("error") if isinstance(payload, dict) else None
+        detail = str((error or {}).get("message") or payload)[:200]
+    except Exception:  # noqa: BLE001
+        detail = (getattr(response, "text", "") or "")[:200]
+    raise RuntimeError(f"HTTP {status}: {detail}")
 
 
 def _list_models(provider: str, api_key: str, base_url: str = "", proxy: Optional[str] = None) -> List[str]:
@@ -502,7 +517,7 @@ class SubtitleTranslator(_PluginBase):
     plugin_name = "字幕机翻"
     plugin_desc = "搜索媒体库影视，提取内嵌字幕并用大模型翻译为中文，写回同目录并刷新媒体服务器。"
     plugin_icon = "Moviepilot_A.png"
-    plugin_version = "2.9.1"
+    plugin_version = "2.9.3"
     plugin_author = "shawnxu"
     author_url = "https://github.com/shawnxustudio"
     plugin_config_prefix = "subtitletranslator_"
@@ -520,6 +535,7 @@ class SubtitleTranslator(_PluginBase):
         self._api_keys: Dict[str, str] = {}
         self._models: Dict[str, str] = {}
         self._provider_urls: Dict[str, str] = {}
+        self._use_proxy: bool = True
         self._model = ""
         self._api_url = ""
         self._batch_size = 20
@@ -552,6 +568,7 @@ class SubtitleTranslator(_PluginBase):
             if isinstance(raw_keys, dict) else {}
         )
         self._api_key = str(config.get("api_key") or "") or self._api_keys.get(self._provider, "")
+        self._use_proxy = bool(config.get("use_proxy", True))
         raw_urls = config.get("provider_urls")
         self._provider_urls = (
             {str(k): str(v) for k, v in raw_urls.items() if k and v}
@@ -641,6 +658,7 @@ class SubtitleTranslator(_PluginBase):
             "api_keys": {},
             "models": {},
             "provider_urls": {},
+            "use_proxy": True,
             "model": "",
             "api_url": "",
             "batch_size": 20,
@@ -706,6 +724,13 @@ class SubtitleTranslator(_PluginBase):
                 "methods": ["GET"],
                 "auth": "bear",
                 "summary": "读取已缓存的模型列表",
+            },
+            {
+                "path": "/proxy_info",
+                "endpoint": self.api_proxy_info,
+                "methods": ["GET"],
+                "auth": "bear",
+                "summary": "读取系统代理配置",
             },
             {
                 "path": "/test",
@@ -1085,6 +1110,15 @@ class SubtitleTranslator(_PluginBase):
             "message": note or f"共 {len(models)} 个模型",
         }
 
+    def api_proxy_info(self) -> Dict[str, Any]:
+        """返回宿主配置的代理地址与插件里的代理开关。"""
+        host = getattr(settings, "PROXY_HOST", None)
+        return {
+            "success": True,
+            "proxy": host if isinstance(host, str) else "",
+            "enabled": self._use_proxy,
+        }
+
     async def api_test(self, request: Request) -> Dict[str, Any]:
         """用当前服务商与模型做一次最小翻译请求，验证配置是否真的可用。"""
         try:
@@ -1107,17 +1141,31 @@ class SubtitleTranslator(_PluginBase):
         )
         started = time.time()
         try:
-            reply = client.chat(
-                "你是字幕翻译引擎，只输出译文，不要任何解释。",
-                "Hello, this is a connection test.",
-            )
+            reply = ""
+            for attempt in range(2):
+                try:
+                    reply = client.chat(
+                        "你是字幕翻译引擎，只输出译文，不要任何解释。",
+                        "Hello, this is a connection test.",
+                    )
+                    break
+                except Exception as error:  # noqa: BLE001
+                    text = str(error)
+                    transient = "503" in text or "429" in text or "overloaded" in text.lower()
+                    if attempt == 0 and transient:
+                        time.sleep(2)
+                        continue
+                    raise
             elapsed = int((time.time() - started) * 1000)
+            proxy = self._proxy()
+            via = f"（经代理 {proxy}）" if proxy else "（直连）"
             return {
                 "success": True,
                 "latency_ms": elapsed,
                 "model": client.model,
+                "proxy": proxy or "",
                 "reply": (reply or "").strip()[:120],
-                "message": f"测试通过，耗时 {elapsed} ms",
+                "message": f"测试通过，耗时 {elapsed} ms{via}",
             }
         except Exception as error:  # noqa: BLE001
             detail = str(error)[:240]
@@ -1132,7 +1180,10 @@ class SubtitleTranslator(_PluginBase):
             elif "429" in detail:
                 hint = "（触发限流，稍后再试或降低频率）"
             elif "503" in detail or "unavailable" in low or "overloaded" in low:
-                hint = "（服务暂时不可用或该模型已下线，换个模型试试）"
+                if "high demand" in low or "overloaded" in low:
+                    hint = "（该模型当前需求过高，换一个模型或稍后重试；与代理配置无关）"
+                else:
+                    hint = "（服务暂时不可用，换一个模型或稍后重试）"
             elif "timeout" in low or "timed out" in low:
                 hint = "（请求超时，检查网络或代理）"
             return {"success": False, "message": f"测试失败：{detail}{hint}"}
@@ -1140,7 +1191,9 @@ class SubtitleTranslator(_PluginBase):
             client.close()
 
     def _proxy(self) -> Optional[str]:
-        """取宿主配置的代理地址。"""
+        """取宿主配置的代理地址；插件里关掉代理时返回空。"""
+        if not self._use_proxy:
+            return None
         candidate = getattr(settings, "PROXY_HOST", None)
         if isinstance(candidate, str) and candidate.startswith("http"):
             return candidate

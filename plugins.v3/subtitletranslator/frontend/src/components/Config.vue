@@ -64,6 +64,15 @@
             <v-switch v-model="config.notify" label="完成后通知" color="primary" density="compact" hide-details inset />
             <v-switch v-model="config.refresh_server" label="写回后刷新媒体服务器" color="primary" density="compact" hide-details inset />
             <v-switch v-model="config.overwrite" label="总是重翻已有中文字幕" color="warning" density="compact" hide-details inset />
+            <v-switch v-model="config.use_proxy" label="访问大模型时走系统代理" color="primary" density="compact" hide-details inset />
+          </div>
+
+          <div class="proxy-line">
+            <v-icon icon="mdi-lan-connect" size="14" />
+            <span v-if="proxyInfo.proxy">
+              系统代理：<code>{{ proxyInfo.proxy }}</code>{{ config.use_proxy ? '' : '（当前已关闭）' }}
+            </span>
+            <span v-else>系统未配置代理（PROXY_HOST 为空），访问 Gemini / OpenRouter 可能超时</span>
           </div>
 
           <div class="grid-2">
@@ -265,6 +274,7 @@ const defaults = {
   notify: true,
   refresh_server: true,
   overwrite: false,
+  use_proxy: true,
   output_mode: 'zh-en',
   provider: 'deepseek',
   batch_size: 20,
@@ -307,6 +317,8 @@ const activeUrl = computed({
   get: () => providerUrls[active.value] || '',
   set: (value) => { providerUrls[active.value] = value || '' },
 })
+const proxyInfo = ref({ proxy: '', enabled: true })
+
 const cacheInfo = computed(() => (active.value !== 'global' ? cache[active.value] : null) || null)
 
 const modelOptions = computed(() => {
@@ -455,6 +467,12 @@ watch(active, () => {
 onMounted(async () => {
   loadFrom(props.initialConfig || {})
   refreshSnapshot()
+  try {
+    const info = unwrap(await props.api.get('plugin/SubtitleTranslator/proxy_info'))
+    proxyInfo.value = { proxy: info.proxy || '', enabled: info.enabled !== false }
+  } catch (err) {
+    // 读不到代理信息不影响使用
+  }
   try {
     const body = unwrap(await props.api.get('plugin/SubtitleTranslator/models_cache'))
     const stored = body.cache || {}
@@ -633,6 +651,22 @@ onMounted(async () => {
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
 .model-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; margin-top: 14px; }
 .provider-status { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.proxy-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: rgba(var(--v-theme-on-surface), 0.55);
+}
+.proxy-line code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(var(--v-on-surface), 0.06);
+  background-color: rgba(128, 128, 128, 0.14);
+  font-size: 0.72rem;
+}
 .cache-hint { margin-top: 8px; font-size: 0.72rem; line-height: 1.5; color: rgba(var(--v-theme-on-surface), 0.5); }
 
 /* 表单与开关文字统一到 .83rem，避免有的粗大有的细小 */

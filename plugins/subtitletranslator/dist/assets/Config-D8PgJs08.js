@@ -20,18 +20,21 @@ const _hoisted_11 = {
 const _hoisted_12 = { class: "nav-sub" };
 const _hoisted_13 = { class: "cfg-content" };
 const _hoisted_14 = { class: "switch-row" };
-const _hoisted_15 = { class: "grid-2" };
-const _hoisted_16 = { class: "grid-3" };
-const _hoisted_17 = { class: "panel-head panel-head--row" };
-const _hoisted_18 = { class: "panel-title" };
-const _hoisted_19 = { class: "panel-desc" };
-const _hoisted_20 = { class: "grid-2" };
-const _hoisted_21 = { class: "model-row mt-3" };
-const _hoisted_22 = {
+const _hoisted_15 = { class: "proxy-line" };
+const _hoisted_16 = { key: 0 };
+const _hoisted_17 = { key: 1 };
+const _hoisted_18 = { class: "grid-2" };
+const _hoisted_19 = { class: "grid-3" };
+const _hoisted_20 = { class: "panel-head panel-head--row" };
+const _hoisted_21 = { class: "panel-title" };
+const _hoisted_22 = { class: "panel-desc" };
+const _hoisted_23 = { class: "grid-2" };
+const _hoisted_24 = { class: "model-row mt-3" };
+const _hoisted_25 = {
   key: 0,
   class: "cache-hint"
 };
-const _hoisted_23 = { class: "provider-status mt-3" };
+const _hoisted_26 = { class: "provider-status mt-3" };
 
 
 const _sfc_main = {
@@ -69,6 +72,7 @@ const defaults = {
   notify: true,
   refresh_server: true,
   overwrite: false,
+  use_proxy: true,
   output_mode: 'zh-en',
   provider: 'deepseek',
   batch_size: 20,
@@ -111,6 +115,8 @@ const activeUrl = __mf_7({
   get: () => providerUrls[active.value] || '',
   set: (value) => { providerUrls[active.value] = value || ''; },
 });
+const proxyInfo = __mf_2({ proxy: '', enabled: true });
+
 const cacheInfo = __mf_7(() => (active.value !== 'global' ? cache[active.value] : null) || null);
 
 const modelOptions = __mf_7(() => {
@@ -260,6 +266,12 @@ __mf_15(async () => {
   loadFrom(props.initialConfig || {});
   refreshSnapshot();
   try {
+    const info = unwrap(await props.api.get('plugin/SubtitleTranslator/proxy_info'));
+    proxyInfo.value = { proxy: info.proxy || '', enabled: info.enabled !== false };
+  } catch (err) {
+    // 读不到代理信息不影响使用
+  }
+  try {
     const body = unwrap(await props.api.get('plugin/SubtitleTranslator/models_cache'));
     const stored = body.cache || {};
     Object.keys(stored).forEach((key) => {
@@ -295,7 +307,7 @@ return (_ctx, _cache) => {
             size: "20"
           })
         ]),
-        _cache[18] || (_cache[18] = __mf_11("div", null, [
+        _cache[19] || (_cache[19] = __mf_11("div", null, [
           __mf_11("div", { class: "cfg-crumb" }, "MoviePilot · 插件"),
           __mf_11("h1", { class: "cfg-title" }, "字幕机翻 · 设置")
         ], -1))
@@ -308,7 +320,7 @@ return (_ctx, _cache) => {
                 size: "8",
                 color: "warning"
               }),
-              _cache[19] || (_cache[19] = __mf_12(" 有未保存的修改", -1))
+              _cache[20] || (_cache[20] = __mf_12(" 有未保存的修改", -1))
             ]))
           : __mf_9("", true),
         __mf_13(_component_v_btn, {
@@ -322,7 +334,7 @@ return (_ctx, _cache) => {
               icon: "mdi-content-save-outline",
               start: ""
             }),
-            _cache[20] || (_cache[20] = __mf_12("保存 ", -1))
+            _cache[21] || (_cache[21] = __mf_12("保存 ", -1))
           ]),
           _: 1
         }, 8, ["loading"]),
@@ -374,9 +386,9 @@ return (_ctx, _cache) => {
             icon: "mdi-cog-outline",
             size: "18"
           }),
-          _cache[21] || (_cache[21] = __mf_11("span", { class: "nav-label" }, "全局设置", -1))
+          _cache[22] || (_cache[22] = __mf_11("span", { class: "nav-label" }, "全局设置", -1))
         ], 2),
-        _cache[22] || (_cache[22] = __mf_11("div", { class: "nav-heading" }, "翻译服务商", -1)),
+        _cache[23] || (_cache[23] = __mf_11("div", { class: "nav-heading" }, "翻译服务商", -1)),
         (__mf_16(true), __mf_10(__mf_6, null, __mf_17(providerList.value, (provider) => {
           return (__mf_16(), __mf_10("button", {
             key: provider.key,
@@ -398,7 +410,7 @@ return (_ctx, _cache) => {
       __mf_11("div", _hoisted_13, [
         (active.value === 'global')
           ? (__mf_16(), __mf_10(__mf_6, { key: 0 }, [
-              _cache[24] || (_cache[24] = __mf_11("div", { class: "panel-head" }, [
+              _cache[26] || (_cache[26] = __mf_11("div", { class: "panel-head" }, [
                 __mf_11("h2", { class: "panel-title" }, "全局设置"),
                 __mf_11("p", { class: "panel-desc" }, "任务行为与翻译输出格式；服务商相关的密钥与模型在左侧逐个维护。")
               ], -1)),
@@ -438,12 +450,34 @@ return (_ctx, _cache) => {
                   density: "compact",
                   "hide-details": "",
                   inset: ""
+                }, null, 8, ["modelValue"]),
+                __mf_13(_component_v_switch, {
+                  modelValue: config.use_proxy,
+                  "onUpdate:modelValue": _cache[6] || (_cache[6] = $event => ((config.use_proxy) = $event)),
+                  label: "访问大模型时走系统代理",
+                  color: "primary",
+                  density: "compact",
+                  "hide-details": "",
+                  inset: ""
                 }, null, 8, ["modelValue"])
               ]),
               __mf_11("div", _hoisted_15, [
+                __mf_13(_component_v_icon, {
+                  icon: "mdi-lan-connect",
+                  size: "14"
+                }),
+                (proxyInfo.value.proxy)
+                  ? (__mf_16(), __mf_10("span", _hoisted_16, [
+                      _cache[24] || (_cache[24] = __mf_12(" 系统代理：", -1)),
+                      __mf_11("code", null, __mf_5(proxyInfo.value.proxy), 1),
+                      __mf_12(__mf_5(config.use_proxy ? '' : '（当前已关闭）'), 1)
+                    ]))
+                  : (__mf_16(), __mf_10("span", _hoisted_17, "系统未配置代理（PROXY_HOST 为空），访问 Gemini / OpenRouter 可能超时"))
+              ]),
+              __mf_11("div", _hoisted_18, [
                 __mf_13(_component_v_select, {
                   modelValue: config.output_mode,
-                  "onUpdate:modelValue": _cache[6] || (_cache[6] = $event => ((config.output_mode) = $event)),
+                  "onUpdate:modelValue": _cache[7] || (_cache[7] = $event => ((config.output_mode) = $event)),
                   items: outputOptions,
                   label: "输出模式",
                   density: "compact",
@@ -452,7 +486,7 @@ return (_ctx, _cache) => {
                 }, null, 8, ["modelValue"]),
                 __mf_13(_component_v_select, {
                   modelValue: config.provider,
-                  "onUpdate:modelValue": _cache[7] || (_cache[7] = $event => ((config.provider) = $event)),
+                  "onUpdate:modelValue": _cache[8] || (_cache[8] = $event => ((config.provider) = $event)),
                   items: __mf_3(providerOptions),
                   label: "当前使用的服务商",
                   density: "compact",
@@ -460,10 +494,10 @@ return (_ctx, _cache) => {
                   "hide-details": ""
                 }, null, 8, ["modelValue", "items"])
               ]),
-              __mf_11("div", _hoisted_16, [
+              __mf_11("div", _hoisted_19, [
                 __mf_13(_component_v_text_field, {
                   modelValue: config.batch_size,
-                  "onUpdate:modelValue": _cache[8] || (_cache[8] = $event => ((config.batch_size) = $event)),
+                  "onUpdate:modelValue": _cache[9] || (_cache[9] = $event => ((config.batch_size) = $event)),
                   modelModifiers: { number: true },
                   label: "每批行数",
                   type: "number",
@@ -473,7 +507,7 @@ return (_ctx, _cache) => {
                 }, null, 8, ["modelValue"]),
                 __mf_13(_component_v_text_field, {
                   modelValue: config.delay,
-                  "onUpdate:modelValue": _cache[9] || (_cache[9] = $event => ((config.delay) = $event)),
+                  "onUpdate:modelValue": _cache[10] || (_cache[10] = $event => ((config.delay) = $event)),
                   modelModifiers: { number: true },
                   label: "批次间隔（秒）",
                   type: "number",
@@ -484,7 +518,7 @@ return (_ctx, _cache) => {
                 }, null, 8, ["modelValue"]),
                 __mf_13(_component_v_text_field, {
                   modelValue: config.retries,
-                  "onUpdate:modelValue": _cache[10] || (_cache[10] = $event => ((config.retries) = $event)),
+                  "onUpdate:modelValue": _cache[11] || (_cache[11] = $event => ((config.retries) = $event)),
                   modelModifiers: { number: true },
                   label: "失败重试次数",
                   type: "number",
@@ -495,7 +529,7 @@ return (_ctx, _cache) => {
               ]),
               __mf_13(_component_v_textarea, {
                 modelValue: config.glossary,
-                "onUpdate:modelValue": _cache[11] || (_cache[11] = $event => ((config.glossary) = $event)),
+                "onUpdate:modelValue": _cache[12] || (_cache[12] = $event => ((config.glossary) = $event)),
                 label: "术语表（每行「原文=译文」，可留空）",
                 placeholder: "Sheldon=谢尔顿\nWesteros=维斯特洛",
                 rows: "4",
@@ -510,7 +544,7 @@ return (_ctx, _cache) => {
                 density: "compact",
                 class: "mt-4"
               }, {
-                default: __mf_20(() => [...(_cache[23] || (_cache[23] = [
+                default: __mf_20(() => [...(_cache[25] || (_cache[25] = [
                   __mf_12(" 切换「当前使用的服务商」后，翻译会使用该服务商下维护的密钥与模型。 ", -1)
                 ]))]),
                 _: 1
@@ -518,9 +552,9 @@ return (_ctx, _cache) => {
             ], 64))
           : (activeProvider.value)
             ? (__mf_16(), __mf_10(__mf_6, { key: 1 }, [
-                __mf_11("div", _hoisted_17, [
+                __mf_11("div", _hoisted_20, [
                   __mf_11("div", null, [
-                    __mf_11("h2", _hoisted_18, [
+                    __mf_11("h2", _hoisted_21, [
                       __mf_13(_component_v_icon, {
                         icon: activeProvider.value.icon,
                         size: "20",
@@ -528,7 +562,7 @@ return (_ctx, _cache) => {
                       }, null, 8, ["icon"]),
                       __mf_12(__mf_5(activeProvider.value.name), 1)
                     ]),
-                    __mf_11("p", _hoisted_19, __mf_5(activeProvider.value.hint), 1)
+                    __mf_11("p", _hoisted_22, __mf_5(activeProvider.value.hint), 1)
                   ]),
                   (config.provider !== activeProvider.value.key)
                     ? (__mf_16(), __mf_8(_component_v_btn, {
@@ -537,9 +571,9 @@ return (_ctx, _cache) => {
                         variant: "tonal",
                         color: "primary",
                         "prepend-icon": "mdi-check-circle-outline",
-                        onClick: _cache[12] || (_cache[12] = $event => (config.provider = activeProvider.value.key))
+                        onClick: _cache[13] || (_cache[13] = $event => (config.provider = activeProvider.value.key))
                       }, {
-                        default: __mf_20(() => [...(_cache[25] || (_cache[25] = [
+                        default: __mf_20(() => [...(_cache[27] || (_cache[27] = [
                           __mf_12(" 设为当前 ", -1)
                         ]))]),
                         _: 1
@@ -550,16 +584,16 @@ return (_ctx, _cache) => {
                         color: "primary",
                         variant: "flat"
                       }, {
-                        default: __mf_20(() => [...(_cache[26] || (_cache[26] = [
+                        default: __mf_20(() => [...(_cache[28] || (_cache[28] = [
                           __mf_12("当前使用中", -1)
                         ]))]),
                         _: 1
                       }))
                 ]),
-                __mf_11("div", _hoisted_20, [
+                __mf_11("div", _hoisted_23, [
                   __mf_13(_component_v_text_field, {
                     modelValue: activeKey.value,
-                    "onUpdate:modelValue": _cache[13] || (_cache[13] = $event => ((activeKey).value = $event)),
+                    "onUpdate:modelValue": _cache[14] || (_cache[14] = $event => ((activeKey).value = $event)),
                     label: activeProvider.value.key === 'custom' ? 'API Key（可留空）' : 'API Key',
                     placeholder: "sk-...",
                     density: "compact",
@@ -567,11 +601,11 @@ return (_ctx, _cache) => {
                     "hide-details": "",
                     type: showKey.value ? 'text' : 'password',
                     "append-inner-icon": showKey.value ? 'mdi-eye-off' : 'mdi-eye',
-                    "onClick:appendInner": _cache[14] || (_cache[14] = $event => (showKey.value = !showKey.value))
+                    "onClick:appendInner": _cache[15] || (_cache[15] = $event => (showKey.value = !showKey.value))
                   }, null, 8, ["modelValue", "label", "type", "append-inner-icon"]),
                   __mf_13(_component_v_text_field, {
                     modelValue: activeUrl.value,
-                    "onUpdate:modelValue": _cache[15] || (_cache[15] = $event => ((activeUrl).value = $event)),
+                    "onUpdate:modelValue": _cache[16] || (_cache[16] = $event => ((activeUrl).value = $event)),
                     label: "接口地址（留空用服务商默认）",
                     placeholder: "https://api.deepseek.com",
                     density: "compact",
@@ -579,10 +613,10 @@ return (_ctx, _cache) => {
                     "hide-details": ""
                   }, null, 8, ["modelValue"])
                 ]),
-                __mf_11("div", _hoisted_21, [
+                __mf_11("div", _hoisted_24, [
                   __mf_13(_component_v_autocomplete, {
                     modelValue: activeModel.value,
-                    "onUpdate:modelValue": _cache[16] || (_cache[16] = $event => ((activeModel).value = $event)),
+                    "onUpdate:modelValue": _cache[17] || (_cache[17] = $event => ((activeModel).value = $event)),
                     items: modelOptions.value,
                     loading: loadingModels.value,
                     label: "模型",
@@ -602,7 +636,7 @@ return (_ctx, _cache) => {
                     "prepend-icon": "mdi-cloud-download-outline",
                     onClick: fetchModels
                   }, {
-                    default: __mf_20(() => [...(_cache[27] || (_cache[27] = [
+                    default: __mf_20(() => [...(_cache[29] || (_cache[29] = [
                       __mf_12(" 拉取模型 ", -1)
                     ]))]),
                     _: 1
@@ -615,14 +649,14 @@ return (_ctx, _cache) => {
                     loading: testing.value,
                     onClick: testModel
                   }, {
-                    default: __mf_20(() => [...(_cache[28] || (_cache[28] = [
+                    default: __mf_20(() => [...(_cache[30] || (_cache[30] = [
                       __mf_12(" 测试 ", -1)
                     ]))]),
                     _: 1
                   }, 8, ["disabled", "loading"])
                 ]),
                 (cacheInfo.value)
-                  ? (__mf_16(), __mf_10("div", _hoisted_22, " 模型列表缓存于 " + __mf_5(cacheInfo.value.updated_at) + "（" + __mf_5(cacheInfo.value.models.length) + " 个），重开页面无需重拉 ", 1))
+                  ? (__mf_16(), __mf_10("div", _hoisted_25, " 模型列表缓存于 " + __mf_5(cacheInfo.value.updated_at) + "（" + __mf_5(cacheInfo.value.models.length) + " 个），重开页面无需重拉 ", 1))
                   : __mf_9("", true),
                 (testResult.value)
                   ? (__mf_16(), __mf_8(_component_v_alert, {
@@ -632,7 +666,7 @@ return (_ctx, _cache) => {
                       density: "compact",
                       class: "mt-3",
                       closable: "",
-                      "onClick:close": _cache[17] || (_cache[17] = $event => (testResult.value = null))
+                      "onClick:close": _cache[18] || (_cache[18] = $event => (testResult.value = null))
                     }, {
                       default: __mf_20(() => [
                         __mf_12(__mf_5(testResult.value.text), 1)
@@ -640,7 +674,7 @@ return (_ctx, _cache) => {
                       _: 1
                     }, 8, ["type"]))
                   : __mf_9("", true),
-                __mf_11("div", _hoisted_23, [
+                __mf_11("div", _hoisted_26, [
                   __mf_13(_component_v_chip, {
                     size: "small",
                     color: apiKeys[activeProvider.value.key] ? 'success' : 'grey',
@@ -671,7 +705,7 @@ return (_ctx, _cache) => {
                         color: "error",
                         onClick: clearProvider
                       }, {
-                        default: __mf_20(() => [...(_cache[29] || (_cache[29] = [
+                        default: __mf_20(() => [...(_cache[31] || (_cache[31] = [
                           __mf_12(" 清除该服务商配置 ", -1)
                         ]))]),
                         _: 1
@@ -686,7 +720,7 @@ return (_ctx, _cache) => {
                       density: "compact",
                       class: "mt-4"
                     }, {
-                      default: __mf_20(() => [...(_cache[30] || (_cache[30] = [
+                      default: __mf_20(() => [...(_cache[32] || (_cache[32] = [
                         __mf_12(" Gemini 走原生接口，模型名形如 ", -1),
                         __mf_11("code", null, "gemini-2.5-flash", -1),
                         __mf_12("。 ", -1)
@@ -701,7 +735,7 @@ return (_ctx, _cache) => {
                         density: "compact",
                         class: "mt-4"
                       }, {
-                        default: __mf_20(() => [...(_cache[31] || (_cache[31] = [
+                        default: __mf_20(() => [...(_cache[33] || (_cache[33] = [
                           __mf_12(" 自定义服务商需兼容 OpenAI 的 ", -1),
                           __mf_11("code", null, "/chat/completions", -1),
                           __mf_12(" 接口；接口地址要填到 ", -1),
@@ -720,6 +754,6 @@ return (_ctx, _cache) => {
 }
 
 };
-const Config = /*#__PURE__*/_export_sfc(_sfc_main, [['__scopeId',"data-v-5c84ea56"]]);
+const Config = /*#__PURE__*/_export_sfc(_sfc_main, [['__scopeId',"data-v-1e432446"]]);
 
 export { Config as default };

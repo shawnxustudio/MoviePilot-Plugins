@@ -502,7 +502,7 @@ class SubtitleTranslator(_PluginBase):
     plugin_name = "字幕机翻"
     plugin_desc = "搜索媒体库影视，提取内嵌字幕并用大模型翻译为中文，写回同目录并刷新媒体服务器。"
     plugin_icon = "Moviepilot_A.png"
-    plugin_version = "2.8.2"
+    plugin_version = "2.9.1"
     plugin_author = "shawnxu"
     author_url = "https://github.com/shawnxustudio"
     plugin_config_prefix = "subtitletranslator_"
@@ -699,6 +699,20 @@ class SubtitleTranslator(_PluginBase):
                 "methods": ["POST"],
                 "auth": "bear",
                 "summary": "拉取服务商模型列表",
+            },
+            {
+                "path": "/models_cache",
+                "endpoint": self.api_models_cache,
+                "methods": ["GET"],
+                "auth": "bear",
+                "summary": "读取已缓存的模型列表",
+            },
+            {
+                "path": "/test",
+                "endpoint": self.api_test,
+                "methods": ["POST"],
+                "auth": "bear",
+                "summary": "测试服务商与模型是否可用",
             },
         ]
 
@@ -1010,6 +1024,26 @@ class SubtitleTranslator(_PluginBase):
             message += f"，并清空队列 {dropped} 个"
         return {"success": True, "message": message}
 
+    def _models_cache(self) -> Dict[str, Any]:
+        """读取各服务商的模型列表缓存。"""
+        data = self.get_data("models_cache")
+        return data if isinstance(data, dict) else {}
+
+    def _save_models_cache(self, provider: str, models: List[str]) -> str:
+        """把某个服务商的模型列表写进插件数据，重开页面不必重拉。"""
+        stamp = time.strftime("%Y-%m-%d %H:%M:%S")
+        cache = self._models_cache()
+        cache[str(provider)] = {"models": list(models), "updated_at": stamp}
+        try:
+            self.save_data("models_cache", cache)
+        except Exception as error:  # noqa: BLE001
+            logger.warning(f"[字幕机翻] 保存模型缓存失败：{error}")
+        return stamp
+
+    def api_models_cache(self) -> Dict[str, Any]:
+        """返回所有已缓存的服务商模型列表。"""
+        return {"success": True, "cache": self._models_cache()}
+
     async def api_models(self, request: Request) -> Dict[str, Any]:
         """按服务商拉取可用的对话模型列表。"""
         try:
@@ -1022,21 +1056,88 @@ class SubtitleTranslator(_PluginBase):
         api_url = str(payload.get("api_url") or "")
         note = ""
         models: List[str] = []
+        cached_at = ""
         try:
             models = _list_models(provider, api_key, api_url, self._proxy())
         except Exception as error:  # noqa: BLE001
             note = f"拉取失败：{error}"
-        if not models:
-            models = list(FALLBACK_MODELS.get(provider) or [])
-            if not api_key:
-                note = "未填写 API Key，下面是常用模型；填好 Key 后可拉取完整列表"
-            elif not note:
-                note = "没取到列表，下面是常用模型"
+
+        if models:
+            cached_at = self._save_models_cache(provider, models)
+        else:
+            cached = self._models_cache().get(provider) or {}
+            if cached.get("models"):
+                models = list(cached["models"])
+                cached_at = str(cached.get("updated_at") or "")
+                if not note:
+                    note = f"实时拉取失败，使用 {cached_at} 的缓存"
+            else:
+                models = list(FALLBACK_MODELS.get(provider) or [])
+                if not api_key:
+                    note = "未填写 API Key，下面是常用模型；填好 Key 后可拉取完整列表"
+                elif not note:
+                    note = "没取到列表，下面是常用模型"
+
         return {
             "success": bool(models),
             "models": models,
+            "cached_at": cached_at,
             "message": note or f"共 {len(models)} 个模型",
         }
+
+    async def api_test(self, request: Request) -> Dict[str, Any]:
+        """用当前服务商与模型做一次最小翻译请求，验证配置是否真的可用。"""
+        try:
+            payload = await request.json()
+        except Exception:  # noqa: BLE001
+            payload = {}
+        payload = payload or {}
+        provider = str(payload.get("provider") or self._provider)
+        api_key = str(payload.get("api_key") or "")
+        api_url = str(payload.get("api_url") or "")
+        model = str(payload.get("model") or "")
+        if not model:
+            return {"success": False, "message": "请先选择或填写模型"}
+        if provider != "custom" and not api_key:
+            return {"success": False, "message": "请先填写 API Key"}
+
+        client = _ChatClient(
+            provider=provider, api_key=api_key, model=model,
+            base_url=api_url, timeout=60, proxy=self._proxy(),
+        )
+        started = time.time()
+        try:
+            reply = client.chat(
+                "你是字幕翻译引擎，只输出译文，不要任何解释。",
+                "Hello, this is a connection test.",
+            )
+            elapsed = int((time.time() - started) * 1000)
+            return {
+                "success": True,
+                "latency_ms": elapsed,
+                "model": client.model,
+                "reply": (reply or "").strip()[:120],
+                "message": f"测试通过，耗时 {elapsed} ms",
+            }
+        except Exception as error:  # noqa: BLE001
+            detail = str(error)[:240]
+            low = detail.lower()
+            hint = ""
+            if "401" in detail or "unauthorized" in low or "invalid api key" in low:
+                hint = "（API Key 无效，或该 Key 没有这个模型的权限）"
+            elif "403" in detail or "forbidden" in low:
+                hint = "（该 Key 无权访问此模型）"
+            elif "404" in detail or "not found" in low:
+                hint = "（模型不存在，重新拉取模型列表后再选）"
+            elif "429" in detail:
+                hint = "（触发限流，稍后再试或降低频率）"
+            elif "503" in detail or "unavailable" in low or "overloaded" in low:
+                hint = "（服务暂时不可用或该模型已下线，换个模型试试）"
+            elif "timeout" in low or "timed out" in low:
+                hint = "（请求超时，检查网络或代理）"
+            return {"success": False, "message": f"测试失败：{detail}{hint}"}
+        finally:
+            client.close()
 
     def _proxy(self) -> Optional[str]:
         """取宿主配置的代理地址。"""

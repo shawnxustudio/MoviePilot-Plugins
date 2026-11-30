@@ -176,15 +176,32 @@
               拉取模型
             </v-btn>
             <v-btn
-              variant="text"
-              :disabled="!activeKey && activeProvider.key !== 'custom'"
-              prepend-icon="mdi-connection"
+              variant="tonal"
+              color="primary"
+              :disabled="!activeModel || (!activeKey && activeProvider.key !== 'custom')"
+              prepend-icon="mdi-flask-outline"
               :loading="testing"
-              @click="testProvider"
+              @click="testModel"
             >
-              验证
+              测试
             </v-btn>
           </div>
+
+          <div v-if="cacheInfo" class="cache-hint">
+            模型列表缓存于 {{ cacheInfo.updated_at }}（{{ cacheInfo.models.length }} 个），重开页面无需重拉
+          </div>
+
+          <v-alert
+            v-if="testResult"
+            :type="testResult.ok ? 'success' : 'error'"
+            variant="tonal"
+            density="compact"
+            class="mt-3"
+            closable
+            @click:close="testResult = null"
+          >
+            {{ testResult.text }}
+          </v-alert>
 
           <div class="provider-status mt-3">
             <v-chip size="small" :color="apiKeys[activeProvider.key] ? 'success' : 'grey'" variant="tonal">
@@ -264,10 +281,12 @@ const apiKeys = reactive({})
 const modelsMap = reactive({})
 const providerUrls = reactive({})
 const models = ref([])
+const cache = reactive({})
 const active = ref('global')
 const showKey = ref(false)
 const loadingModels = ref(false)
 const testing = ref(false)
+const testResult = ref(null)
 const saving = ref(false)
 const error = ref('')
 const message = ref('')
@@ -288,6 +307,8 @@ const activeUrl = computed({
   get: () => providerUrls[active.value] || '',
   set: (value) => { providerUrls[active.value] = value || '' },
 })
+const cacheInfo = computed(() => (active.value !== 'global' ? cache[active.value] : null) || null)
+
 const modelOptions = computed(() => {
   const current = modelsMap[active.value]
   const list = models.value.slice()
@@ -334,6 +355,12 @@ async function fetchModels() {
       return
     }
     models.value = body.models || []
+    if (active.value !== 'global' && models.value.length) {
+      cache[active.value] = {
+        models: models.value.slice(),
+        updated_at: body.cached_at || new Date().toLocaleString(),
+      }
+    }
     message.value = body.message || `共 ${models.value.length} 个模型`
     if (!modelsMap[active.value] && models.value.length) modelsMap[active.value] = models.value[0]
   } catch (err) {
@@ -343,23 +370,28 @@ async function fetchModels() {
   }
 }
 
-async function testProvider() {
+async function testModel() {
   error.value = ''
   message.value = ''
+  testResult.value = null
   testing.value = true
   try {
-    const body = unwrap(await props.api.post('plugin/SubtitleTranslator/models', {
+    const body = unwrap(await props.api.post('plugin/SubtitleTranslator/test', {
       provider: active.value,
       api_key: activeKey.value,
       api_url: activeUrl.value,
+      model: activeModel.value,
     }))
     if (body.success === false) {
-      error.value = `${activeProvider.value.name} 验证失败：${body.message || '未知原因'}`
+      testResult.value = { ok: false, text: body.message || '测试失败' }
     } else {
-      message.value = `${activeProvider.value.name} 可用，返回 ${body.models?.length || 0} 个模型`
+      testResult.value = {
+        ok: true,
+        text: `${activeProvider.value.name} · ${body.model} 可用，耗时 ${body.latency_ms} ms；示例译文：${body.reply || '（空）'}`,
+      }
     }
   } catch (err) {
-    error.value = err?.message || '验证失败'
+    testResult.value = { ok: false, text: err?.message || '测试失败' }
   } finally {
     testing.value = false
   }
@@ -409,14 +441,34 @@ function loadFrom(conf) {
 }
 
 watch(active, () => {
-  models.value = modelsMap[active.value] ? [modelsMap[active.value]] : []
+  const cached = cache[active.value]
+  if (cached?.models?.length) {
+    models.value = cached.models.slice()
+  } else {
+    models.value = modelsMap[active.value] ? [modelsMap[active.value]] : []
+  }
   error.value = ''
   message.value = ''
+  testResult.value = null
 })
 
-onMounted(() => {
+onMounted(async () => {
   loadFrom(props.initialConfig || {})
   refreshSnapshot()
+  try {
+    const body = unwrap(await props.api.get('plugin/SubtitleTranslator/models_cache'))
+    const stored = body.cache || {}
+    Object.keys(stored).forEach((key) => {
+      if (stored[key]?.models?.length) {
+        cache[key] = {
+          models: stored[key].models,
+          updated_at: stored[key].updated_at || '',
+        }
+      }
+    })
+  } catch (err) {
+    // 缓存读不到不影响使用
+  }
 })
 </script>
 
@@ -581,6 +633,7 @@ onMounted(() => {
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
 .model-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; margin-top: 14px; }
 .provider-status { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.cache-hint { margin-top: 8px; font-size: 0.72rem; line-height: 1.5; color: rgba(var(--v-theme-on-surface), 0.5); }
 
 /* 表单与开关文字统一到 .83rem，避免有的粗大有的细小 */
 .cfg :deep(.v-label) { font-size: 0.83rem; }

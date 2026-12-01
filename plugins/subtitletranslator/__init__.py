@@ -252,8 +252,9 @@ def _ffprobe(path: Path, timeout: int = 30) -> Optional[Dict[str, Any]]:
         return None
 
 
-def _extract_srt(video: Path, stream_index: int, out_path: Path, timeout: int = 900) -> Tuple[bool, str]:
-    """把指定字幕流提取为 SRT。"""
+def _extract_srt(video: Path, stream_index: int, out_path: Path, timeout: int = 900,
+                 should_stop: Optional[Any] = None) -> Tuple[bool, str]:
+    """把指定字幕流提取为 SRT；传入 should_stop 时可在提取中途取消。"""
     exe = _which("ffmpeg")
     if not exe:
         return False, "容器内找不到 ffmpeg"
@@ -263,14 +264,30 @@ def _extract_srt(video: Path, stream_index: int, out_path: Path, timeout: int = 
         "-c:s", "srt", str(out_path),
     ]
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
-    except subprocess.TimeoutExpired:
-        return False, "ffmpeg 提取超时"
+        process = subprocess.Popen(
+            cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True,
+        )
     except Exception as error:  # noqa: BLE001
         return False, f"ffmpeg 调用异常: {error}"
-    if result.returncode != 0:
-        tail = [line.strip() for line in (result.stderr or "").splitlines() if line.strip()]
-        return False, f"ffmpeg 提取失败: {tail[-1][:160] if tail else result.returncode}"
+
+    deadline = time.time() + timeout
+    while process.poll() is None:
+        if should_stop is not None and should_stop():
+            process.kill()
+            try:
+                process.wait(timeout=10)
+            except Exception:  # noqa: BLE001
+                pass
+            return False, "已停止"
+        if time.time() > deadline:
+            process.kill()
+            return False, "ffmpeg 提取超时"
+        time.sleep(0.3)
+
+    if process.returncode != 0:
+        stderr = process.stderr.read() if process.stderr else ""
+        tail = [line.strip() for line in stderr.splitlines() if line.strip()]
+        return False, f"ffmpeg 提取失败: {tail[-1][:160] if tail else process.returncode}"
     if not out_path.exists() or out_path.stat().st_size == 0:
         return False, "提取结果为空"
     return True, ""
@@ -517,7 +534,7 @@ class SubtitleTranslator(_PluginBase):
     plugin_name = "字幕机翻"
     plugin_desc = "搜索媒体库影视，提取内嵌字幕并用大模型翻译为中文，写回同目录并刷新媒体服务器。"
     plugin_icon = "Moviepilot_A.png"
-    plugin_version = "2.9.3"
+    plugin_version = "3.0.5"
     plugin_author = "shawnxu"
     author_url = "https://github.com/shawnxustudio"
     plugin_config_prefix = "subtitletranslator_"
@@ -833,11 +850,18 @@ class SubtitleTranslator(_PluginBase):
         }
         if keyword.strip():
             query["SearchTerm"] = keyword.strip()
-        payload = _emby_json(instance, self._emby_path(instance), query)
+        # 注意：用户级 /Users/{id}/Items 会把多版本合并成主版本，
+        # 服务端级 /Items 才会逐个列出，所以优先走服务端级，失败再退回用户级。
+        payload = _emby_json(instance, "Items", query)
+        if not payload or not payload.get("Items"):
+            payload = _emby_json(instance, self._emby_path(instance), query)
         if not payload:
             return []
 
-        results: List[Dict[str, Any]] = []
+        # Emby 把一个影片的多个版本当成多个条目，这里按「标题+年份+类型」合并成一张卡片，
+        # 每个版本单独保留路径、分辨率、大小与中文字幕情况，供用户选择翻哪个版本。
+        grouped: Dict[Tuple[str, str, str], Dict[str, Any]] = {}
+        order: List[Tuple[str, str, str]] = []
         for item in payload.get("Items") or []:
             item_id = str(item.get("Id") or "")
             if not item_id:
@@ -857,19 +881,78 @@ class SubtitleTranslator(_PluginBase):
                 _has_cn_token(stream.get("lang", "")) or _has_cn_token(stream.get("title", ""))
                 for stream in streams
             )
-            results.append({
+            path = str(item.get("Path") or "")
+            version = {
                 "id": item_id,
-                "title": item.get("Name") or "",
-                "year": item.get("ProductionYear") or "",
-                "type": item.get("Type") or "",
-                "path": item.get("Path") or "",
-                "poster": self._poster_url(instance, item_id, item.get("ImageTags") or {}),
+                "path": path,
+                "label": self._version_label(item, path),
+                "size": self._source_size(item),
                 "has_cn": has_cn,
+                "existing": self._version_translated(path),
                 "sub_count": len(streams),
                 "sub_langs": sorted({stream["lang"] for stream in streams if stream["lang"]}),
                 "created": str(item.get("DateCreated") or "")[:10],
-            })
-        return results
+            }
+            key = (
+                str(item.get("Name") or ""),
+                str(item.get("ProductionYear") or ""),
+                str(item.get("Type") or ""),
+            )
+            if key not in grouped:
+                grouped[key] = {
+                    "id": item_id,
+                    "title": key[0],
+                    "year": key[1],
+                    "type": key[2],
+                    "path": path,
+                    "poster": self._poster_url(instance, item_id, item.get("ImageTags") or {}),
+                    "has_cn": has_cn,
+                    "sub_count": len(streams),
+                    "sub_langs": version["sub_langs"],
+                    "created": version["created"],
+                    "versions": [version],
+                }
+                order.append(key)
+            else:
+                entry = grouped[key]
+                entry["versions"].append(version)
+                if not entry["poster"]:
+                    entry["poster"] = self._poster_url(instance, item_id, item.get("ImageTags") or {})
+                if version["created"] > entry["created"]:
+                    entry["created"] = version["created"]
+                entry["has_cn"] = entry["has_cn"] and has_cn
+                entry["sub_count"] = max(entry["sub_count"], len(streams))
+
+        return [grouped[key] for key in order]
+
+    @staticmethod
+    def _version_label(item: Dict[str, Any], path: str) -> str:
+        """给版本起个能区分名字的标签：优先文件名里的 2160p/1080p，其次视频流高度。"""
+        match = re.search(r"(2160p|1080p|1080i|720p|576p|480p|4k|8k)", path, re.IGNORECASE)
+        if match:
+            return match.group(1).lower().replace("4k", "2160p").replace("8k", "4320p")
+        for source in item.get("MediaSources") or []:
+            for stream in source.get("MediaStreams") or []:
+                if stream.get("Type") == "Video" and stream.get("Height"):
+                    return f"{stream.get('Height')}p"
+        return "默认版本"
+
+    def _version_translated(self, server_path: str) -> int:
+        """该版本是否已经存在译文文件（用于版本列表与默认勾选）。"""
+        local = self._resolve_local(server_path)
+        return 1 if local is not None and self._has_output(local) else 0
+
+    @staticmethod
+    def _source_size(item: Dict[str, Any]) -> int:
+        """取条目文件大小，用于在版本列表里辅助区分。"""
+        for source in item.get("MediaSources") or []:
+            try:
+                size = int(source.get("Size") or 0)
+            except (TypeError, ValueError):
+                continue
+            if size:
+                return size
+        return 0
 
     @staticmethod
     def _poster_url(instance: Any, item_id: str, image_tags: Dict[str, Any]) -> str:
@@ -1006,10 +1089,12 @@ class SubtitleTranslator(_PluginBase):
         force = payload.get("force")
         if force is None:
             force = self._overwrite
+        raw_paths = payload.get("paths")
+        paths = [str(p) for p in raw_paths if p] if isinstance(raw_paths, list) else []
         return self._enqueue(
             item_id=item_id, server_path=server_path,
             title=str(payload.get("title") or ""), stream_index=stream_index,
-            force=bool(force),
+            force=bool(force), paths=paths,
         )
 
     def api_status(self) -> Dict[str, Any]:
@@ -1043,6 +1128,9 @@ class SubtitleTranslator(_PluginBase):
         with self._lock:
             dropped = len(self._state.get("queue") or [])
             self._state["queue"] = []
+            current = self._state.get("current")
+            if isinstance(current, dict):
+                current["message"] = "正在停止，当前阶段结束后退出（不会写入半成品）"
             self._persist()
         message = "已发送停止信号"
         if dropped:
@@ -1216,6 +1304,7 @@ class SubtitleTranslator(_PluginBase):
             "path": server_path,
             "title": title or item_id,
             "stream_index": stream_index,
+            "paths": [],
             "force": False,
             "stage": "queued",
             "state": "queued",
@@ -1269,13 +1358,16 @@ class SubtitleTranslator(_PluginBase):
             logger.warning(f"[字幕机翻] 保存任务状态失败：{error}")
 
     def _enqueue(self, item_id: str, server_path: str, title: str,
-                 stream_index: Optional[int], force: bool = False) -> Dict[str, Any]:
+                 stream_index: Optional[int], force: bool = False,
+                 paths: Optional[List[str]] = None) -> Dict[str, Any]:
         """把翻译请求加入队列，并给出粗略耗时估算。"""
         task = self._new_task(item_id, server_path, title, stream_index)
         # 用户主动点翻译就按用户的意思来，默认重翻已有字幕
         task["force"] = bool(force)
+        # 用户勾选的具体版本；为空时按条目主路径展开（电影=单文件，剧集=整目录）
+        task["paths"] = [str(p) for p in (paths or []) if p]
         try:
-            count = max(1, len(self._collect_videos(item_id, server_path)))
+            count = max(1, len(self._collect_videos(item_id, server_path, paths)))
         except Exception:  # noqa: BLE001 - 估不出来也不影响入队
             count = 1
 
@@ -1358,7 +1450,9 @@ class SubtitleTranslator(_PluginBase):
 
     def _run_task(self, task: Dict[str, Any]) -> None:
         """执行单个任务：展开视频、逐集翻译、刷新媒体库。"""
-        videos = self._collect_videos(task.get("item_id", ""), task.get("path", ""))
+        videos = self._collect_videos(
+            task.get("item_id", ""), task.get("path", ""), task.get("paths") or [],
+        )
         if not videos:
             task["state"] = "failed"
             task["message"] = "没有定位到可处理的视频文件"
@@ -1378,7 +1472,7 @@ class SubtitleTranslator(_PluginBase):
             for index, video in enumerate(videos, start=1):
                 if self._stop.is_set():
                     task["state"] = "stopped"
-                    task["message"] = "已手动停止"
+                    task["message"] = "已手动停止（未写入文件）"
                     break
                 with self._lock:
                     task["current"] = video.name
@@ -1397,9 +1491,15 @@ class SubtitleTranslator(_PluginBase):
                         touched[str(video.parent)] = video.parent
                     elif status == "skip":
                         task["skip"] = task.get("skip", 0) + 1
+                    elif status == "stopped":
+                        task["stopped"] = task.get("stopped", 0) + 1
                     else:
                         task["fail"] = task.get("fail", 0) + 1
                     self._persist()
+                if self._stop.is_set():
+                    task["state"] = "stopped"
+                    task["message"] = "已手动停止（未写入文件）"
+                    break
                 self._log(f"({index}/{len(videos)}) {video.name} → {message}")
         finally:
             client.close()
@@ -1431,8 +1531,31 @@ class SubtitleTranslator(_PluginBase):
             return 0.0
         return ticks / 10_000_000 / 60
 
-    def _collect_videos(self, item_id: str, server_path: str) -> List[Path]:
-        """把选中的条目展开成一组本地视频文件。"""
+    def _collect_videos(self, item_id: str, server_path: str,
+                        paths: Optional[List[str]] = None) -> List[Path]:
+        """把选中的条目展开成一组本地视频文件；给了显式路径就只处理这些版本。"""
+        explicit = [str(p) for p in (paths or []) if p]
+        if explicit:
+            videos: List[Path] = []
+            for raw in explicit:
+                local = self._resolve_local(raw)
+                if local is None:
+                    self._log(f"无法定位本地文件：{raw}")
+                    continue
+                if local.is_dir():
+                    videos.extend(self._videos_in(local))
+                elif local.suffix.lower() in VIDEO_EXTS:
+                    videos.append(local)
+            # 去重，避免同一路径重复入列
+            seen = set()
+            unique: List[Path] = []
+            for video in videos:
+                key = str(video)
+                if key in seen:
+                    continue
+                seen.add(key)
+                unique.append(video)
+            return unique
         local = self._resolve_local(server_path)
         if local is None and item_id:
             detail = self._item_json(item_id, "Path")
@@ -1476,9 +1599,13 @@ class SubtitleTranslator(_PluginBase):
         with self._lock:
             task["stage"] = "extract"
         try:
-            ok, error = _extract_srt(video, int(source["index"]), srt_path)
+            ok, error = _extract_srt(video, int(source["index"]), srt_path, should_stop=self._stop.is_set)
             if not ok:
+                if self._stop.is_set():
+                    return "stopped", "已停止，未写入文件"
                 return "fail", error
+            if self._stop.is_set():
+                return "stopped", "已停止，未写入文件"
             blocks = _parse_srt(srt_path.read_text(encoding="utf-8", errors="replace"))
             if not blocks:
                 return "fail", "解析字幕为空"
@@ -1491,6 +1618,9 @@ class SubtitleTranslator(_PluginBase):
 
             texts = [" ".join(block["text"].splitlines()) for block in blocks]
             translated, failed = self._translate_all(task, client, texts)
+            # 中途停止或只翻了一部分时不落盘，避免写出半英半中的字幕文件
+            if self._stop.is_set() or len(translated) < len(texts):
+                return "stopped", "已停止，未写入文件"
             if failed and failed >= len(texts):
                 return "fail", "全部字幕行翻译失败"
 

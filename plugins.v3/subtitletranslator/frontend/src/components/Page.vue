@@ -139,7 +139,7 @@
                 :color="item.has_cn ? 'success' : 'warning'"
                 variant="flat"
               >
-                {{ item.has_cn ? '已有中文' : '需翻译' }}
+                {{ versionBadge(item) }}
               </v-chip>
               <span v-if="item.type === 'Series'" class="type-badge">剧集</span>
             </div>
@@ -149,6 +149,17 @@
               <div class="meta-line">
                 <span v-if="item.created">{{ item.created }} 入库</span>
                 <span v-else>{{ item.year || '—' }}</span>
+              </div>
+              <div v-if="item.versions && item.versions.length > 1" class="version-chips">
+                <v-chip
+                  v-for="v in item.versions"
+                  :key="v.id"
+                  size="x-small"
+                  :color="v.has_cn ? 'success' : (v.existing ? 'info' : undefined)"
+                  variant="outlined"
+                >
+                  {{ v.label }}
+                </v-chip>
               </div>
               <div class="chip-line">
                 <v-chip size="x-small" variant="tonal">
@@ -189,23 +200,47 @@
           <div v-if="probeLoading" class="d-flex justify-center pa-6">
             <v-progress-circular indeterminate color="primary" />
           </div>
+          <div v-if="!probeLoading && probeVersions.length > 1" class="version-block">
+            <div class="version-title">
+              这个影片有 {{ probeVersions.length }} 个版本，选择要翻译的：
+            </div>
+            <v-checkbox
+              v-for="v in probeVersions"
+              :key="v.id"
+              v-model="selectedPaths"
+              :value="v.path"
+              density="compact"
+              hide-details
+              class="version-item"
+            >
+              <template #label>
+                <span class="version-label">
+                  {{ v.label }}
+                  <span v-if="v.size" class="version-size">{{ fmtSize(v.size) }}</span>
+                  <v-chip v-if="v.has_cn" size="x-small" color="success" variant="tonal" class="ms-2">已有中文</v-chip>
+                  <v-chip v-else-if="v.existing" size="x-small" color="info" variant="tonal" class="ms-2">已翻译</v-chip>
+                </span>
+              </template>
+            </v-checkbox>
+          </div>
+
           <v-alert
-            v-if="!probeLoading && probeExisting > 0"
+            v-if="!probeLoading && selectedExisting > 0"
             type="warning"
             variant="tonal"
             density="compact"
             class="mb-3"
           >
-            检测到 {{ probeExisting }} 个文件已有中文字幕，默认会重新翻译覆盖
+            选中的版本里有 {{ selectedExisting }} 个已有中文字幕/译文，默认会重新翻译覆盖
           </v-alert>
-          <div v-if="!probeLoading && probeExisting > 0" class="force-row">
+          <div v-if="!probeLoading && selectedExisting > 0" class="force-row">
             <v-switch
               v-model="forceRetranslate"
               color="primary"
               density="compact"
               hide-details
               inset
-              :label="probeExisting > 1 ? `重新翻译这 ${probeExisting} 个文件` : '重新翻译'"
+              :label="selectedExisting > 1 ? `重新翻译这 ${selectedExisting} 个文件` : '重新翻译'"
             />
           </div>
           <v-radio-group v-if="!probeLoading" v-model="selectedTrack" hide-details>
@@ -304,7 +339,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 const props = defineProps({
   model: { type: Object, default: () => ({}) },
@@ -347,6 +382,9 @@ const probeError = ref('')
 const probeLoading = ref(false)
 const selectedTrack = ref(-1)
 const probeExisting = ref(0)
+const probeVersions = ref([])
+const selectedPaths = ref([])
+const probePath = ref('')
 const probeFiles = ref(1)
 const forceRetranslate = ref(true)
 const starting = ref(false)
@@ -405,6 +443,28 @@ const progress = computed(() => {
   if (task.total) return Math.round(((task.done || 0) / task.total) * 100)
   return 0
 })
+
+const selectedExisting = computed(() => {
+  if (probeVersions.value.length > 1) {
+    return probeVersions.value.filter(v => selectedPaths.value.includes(v.path) && (v.has_cn || v.existing)).length
+  }
+  return probeExisting.value
+})
+
+function versionBadge(item) {
+  const versions = item.versions || []
+  if (versions.length > 1) {
+    const done = versions.filter(v => v.has_cn || v.existing).length
+    return done ? `${done}/${versions.length} 版本已有中文` : `${versions.length} 个版本待翻`
+  }
+  return item.has_cn ? '已有中文' : '需翻译'
+}
+
+function fmtSize(bytes) {
+  const size = Number(bytes) || 0
+  if (!size) return ''
+  return `${(size / 1024 / 1024 / 1024).toFixed(1)} GB`
+}
 
 function fmt(seconds) {
   const value = Number(seconds) || 0
@@ -486,12 +546,16 @@ async function openProbe(item) {
   selectedTrack.value = -1
   probeExisting.value = 0
   probeFiles.value = 1
+  probeVersions.value = item.versions || []
+  const pending = probeVersions.value.filter(v => !v.has_cn && !v.existing)
+  selectedPaths.value = (pending.length ? pending : probeVersions.value).map(v => v.path)
+  probePath.value = selectedPaths.value[0] || item.path || ''
   forceRetranslate.value = true
   probeDialog.value = true
   probeLoading.value = true
   try {
     const body = unwrap(await props.api.get('plugin/SubtitleTranslator/probe', {
-      params: { id: item.id, path: item.path },
+      params: { id: item.id, path: probePath.value, paths: selectedPaths.value },
     }))
     if (body.success === false) {
       probeError.value = body.message || '探测失败'
@@ -510,16 +574,49 @@ async function openProbe(item) {
   }
 }
 
+watch(selectedPaths, async (paths) => {
+  const next = paths[0] || ''
+  if (!probeDialog.value || !next || next === probePath.value) return
+  probePath.value = next
+  probeLoading.value = true
+  probeError.value = ''
+  try {
+    const body = unwrap(await props.api.get('plugin/SubtitleTranslator/probe', {
+      params: { id: probeItem.value?.id, path: next, paths },
+    }))
+    if (body.success !== false) {
+      probeStreams.value = body.streams || []
+      probeVideo.value = body.video || next
+      probeMessage.value = body.message || ''
+      probeExisting.value = body.existing || 0
+      probeFiles.value = body.files || 1
+      selectedTrack.value = -1
+    }
+  } catch (err) {
+    probeError.value = err?.message || '探测失败'
+  } finally {
+    probeLoading.value = false
+  }
+})
+
 async function confirmTranslate() {
   const item = probeItem.value
   if (!item) return
   starting.value = true
   probeError.value = ''
   try {
+    const chosen = probeVersions.value.length > 1 ? selectedPaths.value.slice() : []
+    if (probeVersions.value.length > 1 && !chosen.length) {
+      probeError.value = '请至少选择一个版本'
+      return
+    }
     const payload = {
-      id: item.id, path: item.path, title: item.title,
+      id: item.id,
+      path: chosen.length ? chosen[0] : item.path,
+      title: item.title,
       force: forceRetranslate.value || probeExisting.value === 0,
     }
+    if (chosen.length) payload.paths = chosen
     if (selectedTrack.value >= 0) payload.stream_index = selectedTrack.value
     const body = unwrap(await props.api.post('plugin/SubtitleTranslator/translate', payload))
     if (body.success === false) {
@@ -673,6 +770,17 @@ onBeforeUnmount(stopPolling)
 }
 .meta-line { font-size: 0.72rem; line-height: 1.4; opacity: 0.6; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chip-line { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+.version-chips { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+.version-block {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: rgba(var(--v-theme-primary), 0.06);
+}
+.version-title { font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; }
+.version-item { margin-inline-start: -6px; }
+.version-label { font-size: 0.82rem; }
+.version-size { margin-left: 8px; font-size: 0.72rem; opacity: 0.6; }
 .card-actions { padding: 0 9px 9px; }
 .empty-tip { text-align: center; padding: 40px 0; opacity: 0.55; font-size: 0.82rem; }
 .force-row { margin-bottom: 6px; }

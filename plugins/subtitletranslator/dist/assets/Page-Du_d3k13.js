@@ -1,4 +1,4 @@
-import { _ as _export_sfc, b as __mf_2, c as __mf_7, e as __mf_15, t as __mf_14, f as __mf_18, g as __mf_16, h as __mf_10, j as __mf_13, m as __mf_20, i as __mf_11, n as __mf_8, k as __mf_12, l as __mf_9, o as __mf_5, q as __mf_6, r as __mf_17, p as __mf_4, u as __mf_0 } from './_plugin-vue_export-helper-LVYZPD0I.js';
+import { _ as _export_sfc, b as __mf_2, c as __mf_7, d as __mf_19, e as __mf_15, t as __mf_14, f as __mf_18, g as __mf_16, h as __mf_10, j as __mf_13, m as __mf_20, i as __mf_11, n as __mf_8, k as __mf_12, l as __mf_9, o as __mf_5, q as __mf_6, r as __mf_17, p as __mf_4, u as __mf_0 } from './_plugin-vue_export-helper-LVYZPD0I.js';
 
 const _hoisted_1 = { class: "subtr-page" };
 const _hoisted_2 = { class: "head-row" };
@@ -45,52 +45,66 @@ const _hoisted_24 = ["title"];
 const _hoisted_25 = { class: "meta-line" };
 const _hoisted_26 = { key: 0 };
 const _hoisted_27 = { key: 1 };
-const _hoisted_28 = { class: "chip-line" };
-const _hoisted_29 = { class: "card-actions" };
-const _hoisted_30 = {
+const _hoisted_28 = {
+  key: 0,
+  class: "version-chips"
+};
+const _hoisted_29 = { class: "chip-line" };
+const _hoisted_30 = { class: "card-actions" };
+const _hoisted_31 = {
   key: 5,
   class: "empty-tip"
 };
-const _hoisted_31 = {
+const _hoisted_32 = {
   key: 2,
   class: "d-flex justify-center pa-6"
 };
-const _hoisted_32 = {
-  key: 4,
+const _hoisted_33 = {
+  key: 3,
+  class: "version-block"
+};
+const _hoisted_34 = { class: "version-title" };
+const _hoisted_35 = { class: "version-label" };
+const _hoisted_36 = {
+  key: 0,
+  class: "version-size"
+};
+const _hoisted_37 = {
+  key: 5,
   class: "force-row"
 };
-const _hoisted_33 = { class: "track-label" };
-const _hoisted_34 = {
+const _hoisted_38 = { class: "track-label" };
+const _hoisted_39 = {
   key: 0,
   class: "track-title"
 };
-const _hoisted_35 = {
+const _hoisted_40 = {
   key: 0,
   class: "text-caption opacity-70"
 };
-const _hoisted_36 = { class: "started-head" };
-const _hoisted_37 = { class: "eta-line" };
-const _hoisted_38 = {
+const _hoisted_41 = { class: "started-head" };
+const _hoisted_42 = { class: "eta-line" };
+const _hoisted_43 = {
   key: 0,
   class: "queue-hint"
 };
-const _hoisted_39 = {
+const _hoisted_44 = {
   key: 1,
   class: "live-box"
 };
-const _hoisted_40 = { class: "live-row live-stage" };
-const _hoisted_41 = { class: "stage-text" };
-const _hoisted_42 = { class: "live-row" };
-const _hoisted_43 = { class: "live-file" };
-const _hoisted_44 = { key: 0 };
-const _hoisted_45 = { class: "live-row" };
-const _hoisted_46 = { key: 0 };
-const _hoisted_47 = { key: 1 };
-const _hoisted_48 = { key: 2 };
-const _hoisted_49 = { class: "history-title" };
-const _hoisted_50 = { class: "history-meta" };
-const _hoisted_51 = { class: "history-time" };
-const _hoisted_52 = {
+const _hoisted_45 = { class: "live-row live-stage" };
+const _hoisted_46 = { class: "stage-text" };
+const _hoisted_47 = { class: "live-row" };
+const _hoisted_48 = { class: "live-file" };
+const _hoisted_49 = { key: 0 };
+const _hoisted_50 = { class: "live-row" };
+const _hoisted_51 = { key: 0 };
+const _hoisted_52 = { key: 1 };
+const _hoisted_53 = { key: 2 };
+const _hoisted_54 = { class: "history-title" };
+const _hoisted_55 = { class: "history-meta" };
+const _hoisted_56 = { class: "history-time" };
+const _hoisted_57 = {
   key: 0,
   class: "empty-tip"
 };
@@ -143,6 +157,9 @@ const probeError = __mf_2('');
 const probeLoading = __mf_2(false);
 const selectedTrack = __mf_2(-1);
 const probeExisting = __mf_2(0);
+const probeVersions = __mf_2([]);
+const selectedPaths = __mf_2([]);
+const probePath = __mf_2('');
 const probeFiles = __mf_2(1);
 const forceRetranslate = __mf_2(true);
 const starting = __mf_2(false);
@@ -201,6 +218,28 @@ const progress = __mf_7(() => {
   if (task.total) return Math.round(((task.done || 0) / task.total) * 100)
   return 0
 });
+
+const selectedExisting = __mf_7(() => {
+  if (probeVersions.value.length > 1) {
+    return probeVersions.value.filter(v => selectedPaths.value.includes(v.path) && (v.has_cn || v.existing)).length
+  }
+  return probeExisting.value
+});
+
+function versionBadge(item) {
+  const versions = item.versions || [];
+  if (versions.length > 1) {
+    const done = versions.filter(v => v.has_cn || v.existing).length;
+    return done ? `${done}/${versions.length} 版本已有中文` : `${versions.length} 个版本待翻`
+  }
+  return item.has_cn ? '已有中文' : '需翻译'
+}
+
+function fmtSize(bytes) {
+  const size = Number(bytes) || 0;
+  if (!size) return ''
+  return `${(size / 1024 / 1024 / 1024).toFixed(1)} GB`
+}
 
 function fmt(seconds) {
   const value = Number(seconds) || 0;
@@ -281,12 +320,16 @@ async function openProbe(item) {
   selectedTrack.value = -1;
   probeExisting.value = 0;
   probeFiles.value = 1;
+  probeVersions.value = item.versions || [];
+  const pending = probeVersions.value.filter(v => !v.has_cn && !v.existing);
+  selectedPaths.value = (pending.length ? pending : probeVersions.value).map(v => v.path);
+  probePath.value = selectedPaths.value[0] || item.path || '';
   forceRetranslate.value = true;
   probeDialog.value = true;
   probeLoading.value = true;
   try {
     const body = unwrap(await props.api.get('plugin/SubtitleTranslator/probe', {
-      params: { id: item.id, path: item.path },
+      params: { id: item.id, path: probePath.value, paths: selectedPaths.value },
     }));
     if (body.success === false) {
       probeError.value = body.message || '探测失败';
@@ -305,16 +348,49 @@ async function openProbe(item) {
   }
 }
 
+__mf_19(selectedPaths, async (paths) => {
+  const next = paths[0] || '';
+  if (!probeDialog.value || !next || next === probePath.value) return
+  probePath.value = next;
+  probeLoading.value = true;
+  probeError.value = '';
+  try {
+    const body = unwrap(await props.api.get('plugin/SubtitleTranslator/probe', {
+      params: { id: probeItem.value?.id, path: next, paths },
+    }));
+    if (body.success !== false) {
+      probeStreams.value = body.streams || [];
+      probeVideo.value = body.video || next;
+      probeMessage.value = body.message || '';
+      probeExisting.value = body.existing || 0;
+      probeFiles.value = body.files || 1;
+      selectedTrack.value = -1;
+    }
+  } catch (err) {
+    probeError.value = err?.message || '探测失败';
+  } finally {
+    probeLoading.value = false;
+  }
+});
+
 async function confirmTranslate() {
   const item = probeItem.value;
   if (!item) return
   starting.value = true;
   probeError.value = '';
   try {
+    const chosen = probeVersions.value.length > 1 ? selectedPaths.value.slice() : [];
+    if (probeVersions.value.length > 1 && !chosen.length) {
+      probeError.value = '请至少选择一个版本';
+      return
+    }
     const payload = {
-      id: item.id, path: item.path, title: item.title,
+      id: item.id,
+      path: chosen.length ? chosen[0] : item.path,
+      title: item.title,
       force: forceRetranslate.value || probeExisting.value === 0,
     };
+    if (chosen.length) payload.paths = chosen;
     if (selectedTrack.value >= 0) payload.stream_index = selectedTrack.value;
     const body = unwrap(await props.api.post('plugin/SubtitleTranslator/translate', payload));
     if (body.success === false) {
@@ -415,6 +491,7 @@ return (_ctx, _cache) => {
   const _component_v_card = __mf_18("v-card");
   const _component_v_card_title = __mf_18("v-card-title");
   const _component_v_card_subtitle = __mf_18("v-card-subtitle");
+  const _component_v_checkbox = __mf_18("v-checkbox");
   const _component_v_switch = __mf_18("v-switch");
   const _component_v_radio = __mf_18("v-radio");
   const _component_v_radio_group = __mf_18("v-radio-group");
@@ -430,7 +507,7 @@ return (_ctx, _cache) => {
         __mf_13(_component_v_card_item, { class: "pb-2" }, {
           default: __mf_20(() => [
             __mf_11("div", _hoisted_2, [
-              _cache[13] || (_cache[13] = __mf_11("div", null, [
+              _cache[14] || (_cache[14] = __mf_11("div", null, [
                 __mf_11("div", { class: "head-title" }, "字幕机翻"),
                 __mf_11("div", { class: "head-sub" }, "搜索媒体库影视，把内嵌字幕翻成中文并写回同目录")
               ], -1)),
@@ -442,7 +519,7 @@ return (_ctx, _cache) => {
                     "prepend-icon": "mdi-cog-outline",
                     onClick: openSettings
                   }, {
-                    default: __mf_20(() => [...(_cache[12] || (_cache[12] = [
+                    default: __mf_20(() => [...(_cache[13] || (_cache[13] = [
                       __mf_12(" 设置 ", -1)
                     ]))]),
                     _: 1
@@ -483,7 +560,7 @@ return (_ctx, _cache) => {
                       color: "error",
                       onClick: stop
                     }, {
-                      default: __mf_20(() => [...(_cache[14] || (_cache[14] = [
+                      default: __mf_20(() => [...(_cache[15] || (_cache[15] = [
                         __mf_12("停止", -1)
                       ]))]),
                       _: 1
@@ -590,7 +667,7 @@ return (_ctx, _cache) => {
                 loading: searching.value,
                 onClick: search
               }, {
-                default: __mf_20(() => [...(_cache[15] || (_cache[15] = [
+                default: __mf_20(() => [...(_cache[16] || (_cache[16] = [
                   __mf_12("搜索", -1)
                 ]))]),
                 _: 1
@@ -608,7 +685,7 @@ return (_ctx, _cache) => {
                     "append-icon": "mdi-history",
                     onClick: _cache[3] || (_cache[3] = $event => (showHistory.value = true))
                   }, {
-                    default: __mf_20(() => [...(_cache[16] || (_cache[16] = [
+                    default: __mf_20(() => [...(_cache[17] || (_cache[17] = [
                       __mf_12(" 最近任务 ", -1)
                     ]))]),
                     _: 1
@@ -639,7 +716,7 @@ return (_ctx, _cache) => {
                               class: "poster",
                               onError: $event => (item.poster = '')
                             }, {
-                              placeholder: __mf_20(() => [...(_cache[17] || (_cache[17] = [
+                              placeholder: __mf_20(() => [...(_cache[18] || (_cache[18] = [
                                 __mf_11("div", { class: "poster-loading" }, null, -1)
                               ]))]),
                               _: 1
@@ -649,7 +726,7 @@ return (_ctx, _cache) => {
                                 size: "30",
                                 color: "grey"
                               }, {
-                                default: __mf_20(() => [...(_cache[18] || (_cache[18] = [
+                                default: __mf_20(() => [...(_cache[19] || (_cache[19] = [
                                   __mf_12("mdi-filmstrip-box-multiple", -1)
                                 ]))]),
                                 _: 1
@@ -662,7 +739,7 @@ return (_ctx, _cache) => {
                           variant: "flat"
                         }, {
                           default: __mf_20(() => [
-                            __mf_12(__mf_5(item.has_cn ? '已有中文' : '需翻译'), 1)
+                            __mf_12(__mf_5(versionBadge(item)), 1)
                           ]),
                           _: 2
                         }, 1032, ["color"]),
@@ -680,7 +757,24 @@ return (_ctx, _cache) => {
                             ? (__mf_16(), __mf_10("span", _hoisted_26, __mf_5(item.created) + " 入库", 1))
                             : (__mf_16(), __mf_10("span", _hoisted_27, __mf_5(item.year || '—'), 1))
                         ]),
-                        __mf_11("div", _hoisted_28, [
+                        (item.versions && item.versions.length > 1)
+                          ? (__mf_16(), __mf_10("div", _hoisted_28, [
+                              (__mf_16(true), __mf_10(__mf_6, null, __mf_17(item.versions, (v) => {
+                                return (__mf_16(), __mf_8(_component_v_chip, {
+                                  key: v.id,
+                                  size: "x-small",
+                                  color: v.has_cn ? 'success' : (v.existing ? 'info' : undefined),
+                                  variant: "outlined"
+                                }, {
+                                  default: __mf_20(() => [
+                                    __mf_12(__mf_5(v.label), 1)
+                                  ]),
+                                  _: 2
+                                }, 1032, ["color"]))
+                              }), 128))
+                            ]))
+                          : __mf_9("", true),
+                        __mf_11("div", _hoisted_29, [
                           __mf_13(_component_v_chip, {
                             size: "x-small",
                             variant: "tonal"
@@ -704,7 +798,7 @@ return (_ctx, _cache) => {
                             : __mf_9("", true)
                         ])
                       ]),
-                      __mf_11("div", _hoisted_29, [
+                      __mf_11("div", _hoisted_30, [
                         __mf_13(_component_v_btn, {
                           size: "small",
                           color: "primary",
@@ -712,7 +806,7 @@ return (_ctx, _cache) => {
                           block: "",
                           onClick: $event => (openProbe(item))
                         }, {
-                          default: __mf_20(() => [...(_cache[19] || (_cache[19] = [
+                          default: __mf_20(() => [...(_cache[20] || (_cache[20] = [
                             __mf_12("机翻", -1)
                           ]))]),
                           _: 1
@@ -722,7 +816,7 @@ return (_ctx, _cache) => {
                   }), 128))
                 ])),
             (!searching.value && searched.value && !items.value.length)
-              ? (__mf_16(), __mf_10("div", _hoisted_30, " 没有匹配的影视条目 "))
+              ? (__mf_16(), __mf_10("div", _hoisted_31, " 没有匹配的影视条目 "))
               : __mf_9("", true)
           ]),
           _: 1
@@ -732,7 +826,7 @@ return (_ctx, _cache) => {
     }),
     __mf_13(_component_v_dialog, {
       modelValue: probeDialog.value,
-      "onUpdate:modelValue": _cache[7] || (_cache[7] = $event => ((probeDialog).value = $event)),
+      "onUpdate:modelValue": _cache[8] || (_cache[8] = $event => ((probeDialog).value = $event)),
       "max-width": "620",
       scrollable: ""
     }, {
@@ -787,45 +881,98 @@ return (_ctx, _cache) => {
                     }))
                   : __mf_9("", true),
                 (probeLoading.value)
-                  ? (__mf_16(), __mf_10("div", _hoisted_31, [
+                  ? (__mf_16(), __mf_10("div", _hoisted_32, [
                       __mf_13(_component_v_progress_circular, {
                         indeterminate: "",
                         color: "primary"
                       })
                     ]))
                   : __mf_9("", true),
-                (!probeLoading.value && probeExisting.value > 0)
+                (!probeLoading.value && probeVersions.value.length > 1)
+                  ? (__mf_16(), __mf_10("div", _hoisted_33, [
+                      __mf_11("div", _hoisted_34, " 这个影片有 " + __mf_5(probeVersions.value.length) + " 个版本，选择要翻译的： ", 1),
+                      (__mf_16(true), __mf_10(__mf_6, null, __mf_17(probeVersions.value, (v) => {
+                        return (__mf_16(), __mf_8(_component_v_checkbox, {
+                          key: v.id,
+                          modelValue: selectedPaths.value,
+                          "onUpdate:modelValue": _cache[4] || (_cache[4] = $event => ((selectedPaths).value = $event)),
+                          value: v.path,
+                          density: "compact",
+                          "hide-details": "",
+                          class: "version-item"
+                        }, {
+                          label: __mf_20(() => [
+                            __mf_11("span", _hoisted_35, [
+                              __mf_12(__mf_5(v.label) + " ", 1),
+                              (v.size)
+                                ? (__mf_16(), __mf_10("span", _hoisted_36, __mf_5(fmtSize(v.size)), 1))
+                                : __mf_9("", true),
+                              (v.has_cn)
+                                ? (__mf_16(), __mf_8(_component_v_chip, {
+                                    key: 1,
+                                    size: "x-small",
+                                    color: "success",
+                                    variant: "tonal",
+                                    class: "ms-2"
+                                  }, {
+                                    default: __mf_20(() => [...(_cache[21] || (_cache[21] = [
+                                      __mf_12("已有中文", -1)
+                                    ]))]),
+                                    _: 1
+                                  }))
+                                : (v.existing)
+                                  ? (__mf_16(), __mf_8(_component_v_chip, {
+                                      key: 2,
+                                      size: "x-small",
+                                      color: "info",
+                                      variant: "tonal",
+                                      class: "ms-2"
+                                    }, {
+                                      default: __mf_20(() => [...(_cache[22] || (_cache[22] = [
+                                        __mf_12("已翻译", -1)
+                                      ]))]),
+                                      _: 1
+                                    }))
+                                  : __mf_9("", true)
+                            ])
+                          ]),
+                          _: 2
+                        }, 1032, ["modelValue", "value"]))
+                      }), 128))
+                    ]))
+                  : __mf_9("", true),
+                (!probeLoading.value && selectedExisting.value > 0)
                   ? (__mf_16(), __mf_8(_component_v_alert, {
-                      key: 3,
+                      key: 4,
                       type: "warning",
                       variant: "tonal",
                       density: "compact",
                       class: "mb-3"
                     }, {
                       default: __mf_20(() => [
-                        __mf_12(" 检测到 " + __mf_5(probeExisting.value) + " 个文件已有中文字幕，默认会重新翻译覆盖 ", 1)
+                        __mf_12(" 选中的版本里有 " + __mf_5(selectedExisting.value) + " 个已有中文字幕/译文，默认会重新翻译覆盖 ", 1)
                       ]),
                       _: 1
                     }))
                   : __mf_9("", true),
-                (!probeLoading.value && probeExisting.value > 0)
-                  ? (__mf_16(), __mf_10("div", _hoisted_32, [
+                (!probeLoading.value && selectedExisting.value > 0)
+                  ? (__mf_16(), __mf_10("div", _hoisted_37, [
                       __mf_13(_component_v_switch, {
                         modelValue: forceRetranslate.value,
-                        "onUpdate:modelValue": _cache[4] || (_cache[4] = $event => ((forceRetranslate).value = $event)),
+                        "onUpdate:modelValue": _cache[5] || (_cache[5] = $event => ((forceRetranslate).value = $event)),
                         color: "primary",
                         density: "compact",
                         "hide-details": "",
                         inset: "",
-                        label: probeExisting.value > 1 ? `重新翻译这 ${probeExisting.value} 个文件` : '重新翻译'
+                        label: selectedExisting.value > 1 ? `重新翻译这 ${selectedExisting.value} 个文件` : '重新翻译'
                       }, null, 8, ["modelValue", "label"])
                     ]))
                   : __mf_9("", true),
                 (!probeLoading.value)
                   ? (__mf_16(), __mf_8(_component_v_radio_group, {
-                      key: 5,
+                      key: 6,
                       modelValue: selectedTrack.value,
-                      "onUpdate:modelValue": _cache[5] || (_cache[5] = $event => ((selectedTrack).value = $event)),
+                      "onUpdate:modelValue": _cache[6] || (_cache[6] = $event => ((selectedTrack).value = $event)),
                       "hide-details": ""
                     }, {
                       default: __mf_20(() => [
@@ -840,10 +987,10 @@ return (_ctx, _cache) => {
                             disabled: track.bitmap
                           }, {
                             label: __mf_20(() => [
-                              __mf_11("span", _hoisted_33, [
+                              __mf_11("span", _hoisted_38, [
                                 __mf_12(" #" + __mf_5(track.index) + " · " + __mf_5(track.lang || '未知语言') + " ", 1),
                                 (track.title)
-                                  ? (__mf_16(), __mf_10("span", _hoisted_34, __mf_5(track.title), 1))
+                                  ? (__mf_16(), __mf_10("span", _hoisted_39, __mf_5(track.title), 1))
                                   : __mf_9("", true),
                                 (track.bitmap)
                                   ? (__mf_16(), __mf_8(_component_v_chip, {
@@ -853,7 +1000,7 @@ return (_ctx, _cache) => {
                                       variant: "tonal",
                                       class: "ml-2"
                                     }, {
-                                      default: __mf_20(() => [...(_cache[20] || (_cache[20] = [
+                                      default: __mf_20(() => [...(_cache[23] || (_cache[23] = [
                                         __mf_12("图形字幕", -1)
                                       ]))]),
                                       _: 1
@@ -874,14 +1021,14 @@ return (_ctx, _cache) => {
             __mf_13(_component_v_card_actions, { class: "px-4 pb-3" }, {
               default: __mf_20(() => [
                 (!probeLoading.value)
-                  ? (__mf_16(), __mf_10("span", _hoisted_35, "加入队列后在后台运行，可以关掉页面"))
+                  ? (__mf_16(), __mf_10("span", _hoisted_40, "加入队列后在后台运行，可以关掉页面"))
                   : __mf_9("", true),
                 __mf_13(_component_v_spacer),
                 __mf_13(_component_v_btn, {
                   variant: "text",
-                  onClick: _cache[6] || (_cache[6] = $event => (probeDialog.value = false))
+                  onClick: _cache[7] || (_cache[7] = $event => (probeDialog.value = false))
                 }, {
-                  default: __mf_20(() => [...(_cache[21] || (_cache[21] = [
+                  default: __mf_20(() => [...(_cache[24] || (_cache[24] = [
                     __mf_12("取消", -1)
                   ]))]),
                   _: 1
@@ -891,7 +1038,7 @@ return (_ctx, _cache) => {
                   loading: starting.value,
                   onClick: confirmTranslate
                 }, {
-                  default: __mf_20(() => [...(_cache[22] || (_cache[22] = [
+                  default: __mf_20(() => [...(_cache[25] || (_cache[25] = [
                     __mf_12("开始翻译", -1)
                   ]))]),
                   _: 1
@@ -907,7 +1054,7 @@ return (_ctx, _cache) => {
     }, 8, ["modelValue"]),
     __mf_13(_component_v_dialog, {
       modelValue: startedDialog.value,
-      "onUpdate:modelValue": _cache[10] || (_cache[10] = $event => ((startedDialog).value = $event)),
+      "onUpdate:modelValue": _cache[11] || (_cache[11] = $event => ((startedDialog).value = $event)),
       "max-width": "500"
     }, {
       default: __mf_20(() => [
@@ -915,17 +1062,17 @@ return (_ctx, _cache) => {
           default: __mf_20(() => [
             __mf_13(_component_v_card_item, null, {
               default: __mf_20(() => [
-                __mf_11("div", _hoisted_36, [
+                __mf_11("div", _hoisted_41, [
                   __mf_13(_component_v_icon, {
                     color: "success",
                     size: "22"
                   }, {
-                    default: __mf_20(() => [...(_cache[23] || (_cache[23] = [
+                    default: __mf_20(() => [...(_cache[26] || (_cache[26] = [
                       __mf_12("mdi-check-circle", -1)
                     ]))]),
                     _: 1
                   }),
-                  _cache[24] || (_cache[24] = __mf_11("span", { class: "started-title" }, "已转入后台翻译", -1))
+                  _cache[27] || (_cache[27] = __mf_11("span", { class: "started-title" }, "已转入后台翻译", -1))
                 ]),
                 __mf_13(_component_v_card_subtitle, { class: "text-caption" }, {
                   default: __mf_20(() => [
@@ -938,12 +1085,12 @@ return (_ctx, _cache) => {
             }),
             __mf_13(_component_v_card_text, null, {
               default: __mf_20(() => [
-                __mf_11("div", _hoisted_37, [
-                  _cache[25] || (_cache[25] = __mf_12(" 预计 ", -1)),
+                __mf_11("div", _hoisted_42, [
+                  _cache[28] || (_cache[28] = __mf_12(" 预计 ", -1)),
                   __mf_11("b", null, __mf_5(startedInfo.value?.eta_low) + "～" + __mf_5(startedInfo.value?.eta_high) + " 分钟", 1),
-                  _cache[26] || (_cache[26] = __mf_12("完成， 大概 ", -1)),
+                  _cache[29] || (_cache[29] = __mf_12("完成， 大概 ", -1)),
                   __mf_11("b", null, __mf_5(finishClock.value), 1),
-                  _cache[27] || (_cache[27] = __mf_12(" 前后就能在媒体库里看到中文字幕 ", -1))
+                  _cache[30] || (_cache[30] = __mf_12(" 前后就能在媒体库里看到中文字幕 ", -1))
                 ]),
                 __mf_13(_component_v_alert, {
                   type: "info",
@@ -951,23 +1098,23 @@ return (_ctx, _cache) => {
                   density: "compact",
                   class: "mt-3"
                 }, {
-                  default: __mf_20(() => [...(_cache[28] || (_cache[28] = [
+                  default: __mf_20(() => [...(_cache[31] || (_cache[31] = [
                     __mf_12(" 可以关掉这个页面去做别的。翻译完成后会通过 MoviePilot 通知你， 字幕会自动写好并刷新媒体库，直接去观影就行。 ", -1)
                   ]))]),
                   _: 1
                 }),
                 (startedInfo.value && startedInfo.value.position > 1)
-                  ? (__mf_16(), __mf_10("div", _hoisted_38, " 前面还有 " + __mf_5(startedInfo.value.position - 1) + " 个任务在排队，实际等待会更久 ", 1))
+                  ? (__mf_16(), __mf_10("div", _hoisted_43, " 前面还有 " + __mf_5(startedInfo.value.position - 1) + " 个任务在排队，实际等待会更久 ", 1))
                   : __mf_9("", true),
                 (runningThis.value)
-                  ? (__mf_16(), __mf_10("div", _hoisted_39, [
-                      __mf_11("div", _hoisted_40, [
-                        __mf_11("span", _hoisted_41, __mf_5(stageText.value), 1)
+                  ? (__mf_16(), __mf_10("div", _hoisted_44, [
+                      __mf_11("div", _hoisted_45, [
+                        __mf_11("span", _hoisted_46, __mf_5(stageText.value), 1)
                       ]),
-                      __mf_11("div", _hoisted_42, [
-                        __mf_11("span", _hoisted_43, __mf_5(current.value.current || ''), 1),
+                      __mf_11("div", _hoisted_47, [
+                        __mf_11("span", _hoisted_48, __mf_5(current.value.current || ''), 1),
                         (current.value.eta)
-                          ? (__mf_16(), __mf_10("span", _hoisted_44, "还剩约 " + __mf_5(fmt(current.value.eta)), 1))
+                          ? (__mf_16(), __mf_10("span", _hoisted_49, "还剩约 " + __mf_5(fmt(current.value.eta)), 1))
                           : __mf_9("", true)
                       ]),
                       __mf_13(_component_v_progress_linear, {
@@ -976,15 +1123,15 @@ return (_ctx, _cache) => {
                         rounded: "",
                         class: "my-2"
                       }, null, 8, ["model-value"]),
-                      __mf_11("div", _hoisted_45, [
+                      __mf_11("div", _hoisted_50, [
                         (current.value.lines_total)
-                          ? (__mf_16(), __mf_10("span", _hoisted_46, "第 " + __mf_5(current.value.lines_done) + "/" + __mf_5(current.value.lines_total) + " 行", 1))
+                          ? (__mf_16(), __mf_10("span", _hoisted_51, "第 " + __mf_5(current.value.lines_done) + "/" + __mf_5(current.value.lines_total) + " 行", 1))
                           : __mf_9("", true),
                         (current.value.total > 1)
-                          ? (__mf_16(), __mf_10("span", _hoisted_47, "第 " + __mf_5(current.value.done) + "/" + __mf_5(current.value.total) + " 集", 1))
+                          ? (__mf_16(), __mf_10("span", _hoisted_52, "第 " + __mf_5(current.value.done) + "/" + __mf_5(current.value.total) + " 集", 1))
                           : __mf_9("", true),
                         (current.value.elapsed !== undefined)
-                          ? (__mf_16(), __mf_10("span", _hoisted_48, "已用 " + __mf_5(fmt(current.value.elapsed)), 1))
+                          ? (__mf_16(), __mf_10("span", _hoisted_53, "已用 " + __mf_5(fmt(current.value.elapsed)), 1))
                           : __mf_9("", true)
                       ])
                     ]))
@@ -996,9 +1143,9 @@ return (_ctx, _cache) => {
               default: __mf_20(() => [
                 __mf_13(_component_v_btn, {
                   variant: "text",
-                  onClick: _cache[8] || (_cache[8] = $event => (startedDialog.value = false))
+                  onClick: _cache[9] || (_cache[9] = $event => (startedDialog.value = false))
                 }, {
-                  default: __mf_20(() => [...(_cache[29] || (_cache[29] = [
+                  default: __mf_20(() => [...(_cache[32] || (_cache[32] = [
                     __mf_12("留在这里看进度", -1)
                   ]))]),
                   _: 1
@@ -1006,9 +1153,9 @@ return (_ctx, _cache) => {
                 __mf_13(_component_v_spacer),
                 __mf_13(_component_v_btn, {
                   color: "primary",
-                  onClick: _cache[9] || (_cache[9] = $event => (startedDialog.value = false))
+                  onClick: _cache[10] || (_cache[10] = $event => (startedDialog.value = false))
                 }, {
-                  default: __mf_20(() => [...(_cache[30] || (_cache[30] = [
+                  default: __mf_20(() => [...(_cache[33] || (_cache[33] = [
                     __mf_12("后台运行", -1)
                   ]))]),
                   _: 1
@@ -1024,7 +1171,7 @@ return (_ctx, _cache) => {
     }, 8, ["modelValue"]),
     __mf_13(_component_v_dialog, {
       modelValue: showHistory.value,
-      "onUpdate:modelValue": _cache[11] || (_cache[11] = $event => ((showHistory).value = $event)),
+      "onUpdate:modelValue": _cache[12] || (_cache[12] = $event => ((showHistory).value = $event)),
       "max-width": "720",
       scrollable: ""
     }, {
@@ -1034,7 +1181,7 @@ return (_ctx, _cache) => {
             __mf_13(_component_v_card_item, null, {
               default: __mf_20(() => [
                 __mf_13(_component_v_card_title, { class: "text-body-1 font-weight-bold" }, {
-                  default: __mf_20(() => [...(_cache[31] || (_cache[31] = [
+                  default: __mf_20(() => [...(_cache[34] || (_cache[34] = [
                     __mf_12("最近任务", -1)
                   ]))]),
                   _: 1
@@ -1059,13 +1206,13 @@ return (_ctx, _cache) => {
                       ]),
                       _: 2
                     }, 1032, ["color"]),
-                    __mf_11("span", _hoisted_49, __mf_5(task.title), 1),
-                    __mf_11("span", _hoisted_50, __mf_5(resultText(task)), 1),
-                    __mf_11("span", _hoisted_51, __mf_5(task.finished), 1)
+                    __mf_11("span", _hoisted_54, __mf_5(task.title), 1),
+                    __mf_11("span", _hoisted_55, __mf_5(resultText(task)), 1),
+                    __mf_11("span", _hoisted_56, __mf_5(task.finished), 1)
                   ]))
                 }), 128)),
                 (!history.value.length)
-                  ? (__mf_16(), __mf_10("div", _hoisted_52, "还没有任务记录"))
+                  ? (__mf_16(), __mf_10("div", _hoisted_57, "还没有任务记录"))
                   : __mf_9("", true)
               ]),
               _: 1
@@ -1081,6 +1228,6 @@ return (_ctx, _cache) => {
 }
 
 };
-const Page = /*#__PURE__*/_export_sfc(_sfc_main, [['__scopeId',"data-v-a83a2076"]]);
+const Page = /*#__PURE__*/_export_sfc(_sfc_main, [['__scopeId',"data-v-d9e5b9be"]]);
 
 export { Page as default };

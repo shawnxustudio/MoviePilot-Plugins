@@ -50,8 +50,37 @@
             <span v-if="current.elapsed !== undefined">已用 {{ fmt(current.elapsed) }}</span>
             <span v-if="current.eta">预计剩余 {{ fmt(current.eta) }}</span>
           </div>
-          <div v-if="queue.length" class="queue-line">
-            排队：{{ queue.map(q => q.title).slice(0, 4).join('、') }}{{ queue.length > 4 ? ' 等' : '' }}
+          <div v-if="queue.length" class="queue-list mt-2">
+            <div v-for="(task, index) in queue" :key="task.id || index" class="queue-item">
+              <span class="queue-index">{{ index + 1 }}</span>
+              <span class="queue-title">{{ task.title }}</span>
+              <span v-if="task.versions > 1" class="queue-sub">{{ task.versions }} 个版本</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 只有排队、没有在跑：也要让用户看到队列 -->
+        <div v-if="!current && queue.length" class="task-strip mb-3">
+          <div class="task-head">
+            <v-icon icon="mdi-timer-sand" size="16" color="warning" />
+            <span class="task-title">队列中 {{ queue.length }} 个任务，等待开始</span>
+            <v-spacer />
+            <v-btn size="x-small" variant="text" color="error" @click="stop">停止</v-btn>
+          </div>
+          <v-alert
+            type="info"
+            variant="tonal"
+            density="compact"
+            class="mt-2"
+          >
+            工作线程没有在跑（通常是插件重载导致），点「开始」后会自动恢复；若一直不动，可在这里停止后重新加入。
+          </v-alert>
+          <div class="queue-list mt-2">
+            <div v-for="(task, index) in queue" :key="task.id || index" class="queue-item">
+              <span class="queue-index">{{ index + 1 }}</span>
+              <span class="queue-title">{{ task.title }}</span>
+              <span v-if="task.versions > 1" class="queue-sub">{{ task.versions }} 个版本</span>
+            </div>
           </div>
         </div>
 
@@ -724,6 +753,28 @@ onBeforeUnmount(stopPolling)
   opacity: 0.75;
 }
 .task-file { max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(var(--v-theme-on-surface), 0.04);
+}
+.queue-item { display: flex; align-items: center; gap: 8px; font-size: 0.76rem; line-height: 1.8; }
+.queue-index {
+  flex: 0 0 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(var(--v-theme-primary), 0.14);
+  color: rgb(var(--v-theme-primary));
+  font-size: 0.68rem;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+}
+.queue-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.queue-sub { opacity: 0.55; font-size: 0.72rem; }
 .queue-line { font-size: 0.72rem; opacity: 0.65; margin-top: 6px; }
 .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .search-field { flex: 1 1 260px; min-width: 200px; }

@@ -534,7 +534,7 @@ class SubtitleTranslator(_PluginBase):
     plugin_name = "字幕机翻"
     plugin_desc = "搜索媒体库影视，提取内嵌字幕并用大模型翻译为中文，写回同目录并刷新媒体服务器。"
     plugin_icon = "Moviepilot_A.png"
-    plugin_version = "3.0.5"
+    plugin_version = "3.0.8"
     plugin_author = "shawnxu"
     author_url = "https://github.com/shawnxustudio"
     plugin_config_prefix = "subtitletranslator_"
@@ -626,14 +626,30 @@ class SubtitleTranslator(_PluginBase):
                 current["message"] = "插件重载或重启，任务已中断"
                 state["history"].insert(0, self._task_summary(current))
                 del state["history"][10:]
+        # 旧版本可能残留重复任务：同一影片同一组版本只保留第一个
+        unique: List[Dict[str, Any]] = []
+        seen: set = set()
+        for item in state["queue"]:
+            if not isinstance(item, dict):
+                continue
+            signature = (item.get("item_id"), tuple(item.get("paths") or []))
+            if signature in seen:
+                continue
+            seen.add(signature)
+            unique.append(item)
+        state["queue"] = unique
+
         self._state = state
+        # 重载/重启后队列还在，但工作线程不在了；这里直接把它拉起来继续跑
+        if self._enabled and self._state.get("queue"):
+            self._ensure_worker()
 
     def get_state(self) -> bool:
         """返回是否启用。"""
         return self._enabled
 
     def stop_service(self) -> None:
-        """停止后台任务线程并保存状态。"""
+        """停止后台线程并保存状态；队列保留，插件重新加载后继续跑。"""
         self._stop.set()
         thread = self._worker
         if thread and thread.is_alive():
@@ -642,13 +658,13 @@ class SubtitleTranslator(_PluginBase):
         with self._lock:
             current = self._state.get("current")
             if isinstance(current, dict) and current.get("state") in ("running", "queued"):
-                current["state"] = "stopped"
+                current["state"] = "interrupted"
+                current["message"] = "插件重载或重启，任务已中断"
                 current["finished"] = time.strftime("%Y-%m-%d %H:%M:%S")
                 current["finished_ts"] = time.time()
                 self._state["history"].insert(0, self._task_summary(current))
                 del self._state["history"][10:]
-                self._state["current"] = None
-            self._state["queue"] = []
+            self._state["current"] = None
             self._persist()
 
     def close(self) -> None:
@@ -1098,7 +1114,12 @@ class SubtitleTranslator(_PluginBase):
         )
 
     def api_status(self) -> Dict[str, Any]:
-        """返回当前任务、队列和历史。"""
+        """返回当前任务、队列和历史；队列非空但线程没跑时顺手拉起来。"""
+        with self._lock:
+            worker_alive = bool(self._worker and self._worker.is_alive())
+            pending = len(self._state.get("queue") or [])
+        if self._enabled and pending and not worker_alive:
+            self._ensure_worker()
         with self._lock:
             current = self._state.get("current")
             queue = list(self._state.get("queue") or [])
@@ -1118,7 +1139,15 @@ class SubtitleTranslator(_PluginBase):
         return {
             "success": True,
             "current": payload,
-            "queue": [{"id": t.get("id"), "title": t.get("title")} for t in queue],
+            "queue": [
+                {
+                    "id": t.get("id"),
+                    "title": t.get("title"),
+                    "files": t.get("files", 0),
+                    "versions": len(t.get("paths") or []),
+                }
+                for t in queue
+            ],
             "history": history,
         }
 
@@ -1361,6 +1390,24 @@ class SubtitleTranslator(_PluginBase):
                  stream_index: Optional[int], force: bool = False,
                  paths: Optional[List[str]] = None) -> Dict[str, Any]:
         """把翻译请求加入队列，并给出粗略耗时估算。"""
+        # 同一部影片的同一组版本已经排队或在跑时，直接复用，避免连点产生重复任务
+        wanted = [str(p) for p in (paths or []) if p]
+        with self._lock:
+            pending = list(self._state.get("queue") or [])
+            current = self._state.get("current")
+        if isinstance(current, dict):
+            pending = pending + [current]
+        for existing in pending:
+            if (existing.get("item_id") == item_id
+                    and (existing.get("paths") or []) == wanted):
+                return {
+                    "success": True,
+                    "task_id": existing.get("id"),
+                    "position": 1,
+                    "duplicate": True,
+                    "message": "这个影片已经在队列里了，直接复用该任务",
+                }
+
         task = self._new_task(item_id, server_path, title, stream_index)
         # 用户主动点翻译就按用户的意思来，默认重翻已有字幕
         task["force"] = bool(force)
@@ -1415,38 +1462,60 @@ class SubtitleTranslator(_PluginBase):
             self._worker.start()
 
     def _work_loop(self) -> None:
-        """顺序消费队列。"""
+        """顺序消费队列；任何异常都只影响当前任务，线程不退出。"""
         while True:
-            with self._lock:
-                if self._stop.is_set() or not self._state["queue"]:
-                    self._state["queue"] = []
-                    self._state["current"] = None
-                    self._worker = None
-                    self._persist()
-                    return
-                task = self._state["queue"].pop(0)
-                task["state"] = "running"
-                task["started"] = time.strftime("%Y-%m-%d %H:%M:%S")
-                task["started_ts"] = time.time()
-                self._state["current"] = task
-                self._persist()
-
             try:
-                self._run_task(task)
+                if not self._work_once():
+                    return
             except Exception as error:  # noqa: BLE001
-                logger.error(f"[字幕机翻] 任务异常：{error}")
-                task["state"] = "failed"
-                task["message"] = str(error)
+                logger.error(f"[字幕机翻] 工作线程异常：{error}")
+                with self._lock:
+                    current = self._state.get("current")
+                    if isinstance(current, dict):
+                        current["state"] = "failed"
+                        current["message"] = f"任务异常：{error}"
+                        self._state["history"].insert(0, self._task_summary(current))
+                        del self._state["history"][10:]
+                        self._state["current"] = None
+                    self._persist()
+                time.sleep(1)
 
-            with self._lock:
-                task["finished"] = time.strftime("%Y-%m-%d %H:%M:%S")
-                task["finished_ts"] = time.time()
-                self._state["history"].insert(0, self._task_summary(task))
-                del self._state["history"][10:]
+    def _work_once(self) -> bool:
+        """消费队列里的一个任务；队列空或已停止时返回 False。"""
+        with self._lock:
+            if self._stop.is_set() or not self._state["queue"]:
+                # 停止信号退出时保留队列（手动停止已在 api_stop 里清空过）
                 self._state["current"] = None
+                self._worker = None
                 self._persist()
+                return False
+            task = self._state["queue"].pop(0)
+            task["state"] = "running"
+            task["started"] = time.strftime("%Y-%m-%d %H:%M:%S")
+            task["started_ts"] = time.time()
+            self._state["current"] = task
+            self._persist()
 
+        try:
+            self._run_task(task)
+        except Exception as error:  # noqa: BLE001
+            logger.error(f"[字幕机翻] 任务异常：{error}")
+            task["state"] = "failed"
+            task["message"] = str(error)
+
+        with self._lock:
+            task["finished"] = time.strftime("%Y-%m-%d %H:%M:%S")
+            task["finished_ts"] = time.time()
+            self._state["history"].insert(0, self._task_summary(task))
+            del self._state["history"][10:]
+            self._state["current"] = None
+            self._persist()
+
+        try:
             self._notify_result(task)
+        except Exception as error:  # noqa: BLE001
+            logger.warning(f"[字幕机翻] 发送通知失败：{error}")
+        return True
 
     def _run_task(self, task: Dict[str, Any]) -> None:
         """执行单个任务：展开视频、逐集翻译、刷新媒体库。"""
@@ -1686,8 +1755,7 @@ class SubtitleTranslator(_PluginBase):
                 self._log(f"翻译进度 {finished}/{total} 行")
             if self._delay and finished < total:
                 time.sleep(self._delay)
-        if len(results) < len(texts):
-            results.extend(texts[len(results):])
+        # 不做补齐：行数不足说明中途停止了，交给调用方判断，避免把原文当译文写出去
         return results, failed_total
 
     def _refresh_libraries(self, directories: List[Path]) -> None:

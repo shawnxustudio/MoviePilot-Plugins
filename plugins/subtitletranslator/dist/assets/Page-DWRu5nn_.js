@@ -17,94 +17,113 @@ const _hoisted_11 = { key: 2 };
 const _hoisted_12 = { key: 3 };
 const _hoisted_13 = {
   key: 0,
-  class: "queue-line"
+  class: "queue-list mt-2"
 };
-const _hoisted_14 = { class: "toolbar" };
-const _hoisted_15 = { class: "section-line" };
-const _hoisted_16 = { class: "section-title" };
-const _hoisted_17 = { class: "section-count" };
-const _hoisted_18 = {
-  key: 3,
+const _hoisted_14 = { class: "queue-index" };
+const _hoisted_15 = { class: "queue-title" };
+const _hoisted_16 = {
+  key: 0,
+  class: "queue-sub"
+};
+const _hoisted_17 = {
+  key: 1,
+  class: "task-strip mb-3"
+};
+const _hoisted_18 = { class: "task-head" };
+const _hoisted_19 = { class: "task-title" };
+const _hoisted_20 = { class: "queue-list mt-2" };
+const _hoisted_21 = { class: "queue-index" };
+const _hoisted_22 = { class: "queue-title" };
+const _hoisted_23 = {
+  key: 0,
+  class: "queue-sub"
+};
+const _hoisted_24 = { class: "toolbar" };
+const _hoisted_25 = { class: "section-line" };
+const _hoisted_26 = { class: "section-title" };
+const _hoisted_27 = { class: "section-count" };
+const _hoisted_28 = {
+  key: 4,
   class: "skeleton-grid"
 };
-const _hoisted_19 = {
-  key: 4,
+const _hoisted_29 = {
+  key: 5,
   class: "result-grid"
 };
-const _hoisted_20 = { class: "poster-wrap" };
-const _hoisted_21 = {
+const _hoisted_30 = { class: "poster-wrap" };
+const _hoisted_31 = {
   key: 1,
   class: "poster-fallback"
 };
-const _hoisted_22 = {
+const _hoisted_32 = {
   key: 2,
   class: "type-badge"
 };
-const _hoisted_23 = { class: "card-body" };
-const _hoisted_24 = ["title"];
-const _hoisted_25 = { class: "meta-line" };
-const _hoisted_26 = { key: 0 };
-const _hoisted_27 = { key: 1 };
-const _hoisted_28 = {
+const _hoisted_33 = { class: "card-body" };
+const _hoisted_34 = ["title"];
+const _hoisted_35 = { class: "meta-line" };
+const _hoisted_36 = { key: 0 };
+const _hoisted_37 = { key: 1 };
+const _hoisted_38 = {
   key: 0,
   class: "version-chips"
 };
-const _hoisted_29 = { class: "chip-line" };
-const _hoisted_30 = { class: "card-actions" };
-const _hoisted_31 = {
-  key: 5,
+const _hoisted_39 = { class: "chip-line" };
+const _hoisted_40 = { class: "card-actions" };
+const _hoisted_41 = {
+  key: 6,
   class: "empty-tip"
 };
-const _hoisted_32 = {
+const _hoisted_42 = {
   key: 2,
   class: "d-flex justify-center pa-6"
 };
-const _hoisted_33 = {
+const _hoisted_43 = {
   key: 3,
   class: "version-block"
 };
-const _hoisted_34 = { class: "version-title" };
-const _hoisted_35 = { class: "version-label" };
-const _hoisted_36 = {
+const _hoisted_44 = { class: "version-title" };
+const _hoisted_45 = { class: "version-label" };
+const _hoisted_46 = {
   key: 0,
   class: "version-size"
 };
-const _hoisted_37 = {
+const _hoisted_47 = {
   key: 5,
   class: "force-row"
 };
-const _hoisted_38 = { class: "track-label" };
-const _hoisted_39 = {
+const _hoisted_48 = { class: "track-label" };
+const _hoisted_49 = {
   key: 0,
   class: "track-title"
 };
-const _hoisted_40 = {
+const _hoisted_50 = {
   key: 0,
   class: "text-caption opacity-70"
 };
-const _hoisted_41 = { class: "started-head" };
-const _hoisted_42 = { class: "eta-line" };
-const _hoisted_43 = {
+const _hoisted_51 = { class: "started-head" };
+const _hoisted_52 = { class: "eta-line" };
+const _hoisted_53 = {
   key: 0,
   class: "queue-hint"
 };
-const _hoisted_44 = {
+const _hoisted_54 = {
   key: 1,
   class: "live-box"
 };
-const _hoisted_45 = { class: "live-row live-stage" };
-const _hoisted_46 = { class: "stage-text" };
-const _hoisted_47 = { class: "live-row" };
-const _hoisted_48 = { class: "live-file" };
-const _hoisted_49 = { key: 0 };
-const _hoisted_50 = { class: "live-row" };
-const _hoisted_51 = { key: 0 };
-const _hoisted_52 = { key: 1 };
-const _hoisted_53 = { key: 2 };
-const _hoisted_54 = { class: "history-title" };
-const _hoisted_55 = { class: "history-meta" };
-const _hoisted_56 = { class: "history-time" };
-const _hoisted_57 = {
+const _hoisted_55 = { class: "live-row live-stage" };
+const _hoisted_56 = { class: "stage-text" };
+const _hoisted_57 = { class: "live-row" };
+const _hoisted_58 = { class: "live-file" };
+const _hoisted_59 = { key: 0 };
+const _hoisted_60 = { class: "live-row" };
+const _hoisted_61 = { key: 0 };
+const _hoisted_62 = { key: 1 };
+const _hoisted_63 = { key: 2 };
+const _hoisted_64 = { class: "history-title" };
+const _hoisted_65 = { class: "history-meta" };
+const _hoisted_66 = { class: "history-time" };
+const _hoisted_67 = {
   key: 0,
   class: "empty-tip"
 };
@@ -481,12 +500,12 @@ return (_ctx, _cache) => {
   const _component_v_chip = __mf_18("v-chip");
   const _component_v_spacer = __mf_18("v-spacer");
   const _component_v_progress_linear = __mf_18("v-progress-linear");
+  const _component_v_icon = __mf_18("v-icon");
   const _component_v_alert = __mf_18("v-alert");
   const _component_v_text_field = __mf_18("v-text-field");
   const _component_v_select = __mf_18("v-select");
   const _component_v_skeleton_loader = __mf_18("v-skeleton-loader");
   const _component_v_img = __mf_18("v-img");
-  const _component_v_icon = __mf_18("v-icon");
   const _component_v_card_text = __mf_18("v-card-text");
   const _component_v_card = __mf_18("v-card");
   const _component_v_card_title = __mf_18("v-card-title");
@@ -599,13 +618,75 @@ return (_ctx, _cache) => {
                       : __mf_9("", true)
                   ]),
                   (queue.value.length)
-                    ? (__mf_16(), __mf_10("div", _hoisted_13, " 排队：" + __mf_5(queue.value.map(q => q.title).slice(0, 4).join('、')) + __mf_5(queue.value.length > 4 ? ' 等' : ''), 1))
+                    ? (__mf_16(), __mf_10("div", _hoisted_13, [
+                        (__mf_16(true), __mf_10(__mf_6, null, __mf_17(queue.value, (task, index) => {
+                          return (__mf_16(), __mf_10("div", {
+                            key: task.id || index,
+                            class: "queue-item"
+                          }, [
+                            __mf_11("span", _hoisted_14, __mf_5(index + 1), 1),
+                            __mf_11("span", _hoisted_15, __mf_5(task.title), 1),
+                            (task.versions > 1)
+                              ? (__mf_16(), __mf_10("span", _hoisted_16, __mf_5(task.versions) + " 个版本", 1))
+                              : __mf_9("", true)
+                          ]))
+                        }), 128))
+                      ]))
                     : __mf_9("", true)
+                ]))
+              : __mf_9("", true),
+            (!current.value && queue.value.length)
+              ? (__mf_16(), __mf_10("div", _hoisted_17, [
+                  __mf_11("div", _hoisted_18, [
+                    __mf_13(_component_v_icon, {
+                      icon: "mdi-timer-sand",
+                      size: "16",
+                      color: "warning"
+                    }),
+                    __mf_11("span", _hoisted_19, "队列中 " + __mf_5(queue.value.length) + " 个任务，等待开始", 1),
+                    __mf_13(_component_v_spacer),
+                    __mf_13(_component_v_btn, {
+                      size: "x-small",
+                      variant: "text",
+                      color: "error",
+                      onClick: stop
+                    }, {
+                      default: __mf_20(() => [...(_cache[16] || (_cache[16] = [
+                        __mf_12("停止", -1)
+                      ]))]),
+                      _: 1
+                    })
+                  ]),
+                  __mf_13(_component_v_alert, {
+                    type: "info",
+                    variant: "tonal",
+                    density: "compact",
+                    class: "mt-2"
+                  }, {
+                    default: __mf_20(() => [...(_cache[17] || (_cache[17] = [
+                      __mf_12(" 工作线程没有在跑（通常是插件重载导致），点「开始」后会自动恢复；若一直不动，可在这里停止后重新加入。 ", -1)
+                    ]))]),
+                    _: 1
+                  }),
+                  __mf_11("div", _hoisted_20, [
+                    (__mf_16(true), __mf_10(__mf_6, null, __mf_17(queue.value, (task, index) => {
+                      return (__mf_16(), __mf_10("div", {
+                        key: task.id || index,
+                        class: "queue-item"
+                      }, [
+                        __mf_11("span", _hoisted_21, __mf_5(index + 1), 1),
+                        __mf_11("span", _hoisted_22, __mf_5(task.title), 1),
+                        (task.versions > 1)
+                          ? (__mf_16(), __mf_10("span", _hoisted_23, __mf_5(task.versions) + " 个版本", 1))
+                          : __mf_9("", true)
+                      ]))
+                    }), 128))
+                  ])
                 ]))
               : __mf_9("", true),
             (!current.value && lastResult.value)
               ? (__mf_16(), __mf_8(_component_v_alert, {
-                  key: 1,
+                  key: 2,
                   type: lastResult.value.state === 'done' ? 'success' : (lastResult.value.state === 'stopped' ? 'warning' : 'error'),
                   variant: "tonal",
                   density: "compact",
@@ -621,7 +702,7 @@ return (_ctx, _cache) => {
               : __mf_9("", true),
             (error.value)
               ? (__mf_16(), __mf_8(_component_v_alert, {
-                  key: 2,
+                  key: 3,
                   type: "error",
                   variant: "tonal",
                   density: "compact",
@@ -633,7 +714,7 @@ return (_ctx, _cache) => {
                   _: 1
                 }))
               : __mf_9("", true),
-            __mf_11("div", _hoisted_14, [
+            __mf_11("div", _hoisted_24, [
               __mf_13(_component_v_text_field, {
                 modelValue: q.value,
                 "onUpdate:modelValue": _cache[1] || (_cache[1] = $event => ((q).value = $event)),
@@ -667,15 +748,15 @@ return (_ctx, _cache) => {
                 loading: searching.value,
                 onClick: search
               }, {
-                default: __mf_20(() => [...(_cache[16] || (_cache[16] = [
+                default: __mf_20(() => [...(_cache[18] || (_cache[18] = [
                   __mf_12("搜索", -1)
                 ]))]),
                 _: 1
               }, 8, ["loading"])
             ]),
-            __mf_11("div", _hoisted_15, [
-              __mf_11("span", _hoisted_16, __mf_5(q.value ? '搜索结果' : '最新入库'), 1),
-              __mf_11("span", _hoisted_17, "共 " + __mf_5(items.value.length) + " 部", 1),
+            __mf_11("div", _hoisted_25, [
+              __mf_11("span", _hoisted_26, __mf_5(q.value ? '搜索结果' : '最新入库'), 1),
+              __mf_11("span", _hoisted_27, "共 " + __mf_5(items.value.length) + " 部", 1),
               __mf_13(_component_v_spacer),
               (history.value.length)
                 ? (__mf_16(), __mf_8(_component_v_btn, {
@@ -685,7 +766,7 @@ return (_ctx, _cache) => {
                     "append-icon": "mdi-history",
                     onClick: _cache[3] || (_cache[3] = $event => (showHistory.value = true))
                   }, {
-                    default: __mf_20(() => [...(_cache[17] || (_cache[17] = [
+                    default: __mf_20(() => [...(_cache[19] || (_cache[19] = [
                       __mf_12(" 最近任务 ", -1)
                     ]))]),
                     _: 1
@@ -693,7 +774,7 @@ return (_ctx, _cache) => {
                 : __mf_9("", true)
             ]),
             (searching.value && !items.value.length)
-              ? (__mf_16(), __mf_10("div", _hoisted_18, [
+              ? (__mf_16(), __mf_10("div", _hoisted_28, [
                   (__mf_16(), __mf_10(__mf_6, null, __mf_17(6, (n) => {
                     return __mf_13(_component_v_skeleton_loader, {
                       key: n,
@@ -701,13 +782,13 @@ return (_ctx, _cache) => {
                     })
                   }), 64))
                 ]))
-              : (__mf_16(), __mf_10("div", _hoisted_19, [
+              : (__mf_16(), __mf_10("div", _hoisted_29, [
                   (__mf_16(true), __mf_10(__mf_6, null, __mf_17(items.value, (item) => {
                     return (__mf_16(), __mf_10("div", {
                       key: item.id,
                       class: "card"
                     }, [
-                      __mf_11("div", _hoisted_20, [
+                      __mf_11("div", _hoisted_30, [
                         (item.poster)
                           ? (__mf_16(), __mf_8(_component_v_img, {
                               key: 0,
@@ -716,17 +797,17 @@ return (_ctx, _cache) => {
                               class: "poster",
                               onError: $event => (item.poster = '')
                             }, {
-                              placeholder: __mf_20(() => [...(_cache[18] || (_cache[18] = [
+                              placeholder: __mf_20(() => [...(_cache[20] || (_cache[20] = [
                                 __mf_11("div", { class: "poster-loading" }, null, -1)
                               ]))]),
                               _: 1
                             }, 8, ["src", "onError"]))
-                          : (__mf_16(), __mf_10("div", _hoisted_21, [
+                          : (__mf_16(), __mf_10("div", _hoisted_31, [
                               __mf_13(_component_v_icon, {
                                 size: "30",
                                 color: "grey"
                               }, {
-                                default: __mf_20(() => [...(_cache[19] || (_cache[19] = [
+                                default: __mf_20(() => [...(_cache[21] || (_cache[21] = [
                                   __mf_12("mdi-filmstrip-box-multiple", -1)
                                 ]))]),
                                 _: 1
@@ -744,21 +825,21 @@ return (_ctx, _cache) => {
                           _: 2
                         }, 1032, ["color"]),
                         (item.type === 'Series')
-                          ? (__mf_16(), __mf_10("span", _hoisted_22, "剧集"))
+                          ? (__mf_16(), __mf_10("span", _hoisted_32, "剧集"))
                           : __mf_9("", true)
                       ]),
-                      __mf_11("div", _hoisted_23, [
+                      __mf_11("div", _hoisted_33, [
                         __mf_11("div", {
                           class: "title-line",
                           title: item.title
-                        }, __mf_5(item.title), 9, _hoisted_24),
-                        __mf_11("div", _hoisted_25, [
+                        }, __mf_5(item.title), 9, _hoisted_34),
+                        __mf_11("div", _hoisted_35, [
                           (item.created)
-                            ? (__mf_16(), __mf_10("span", _hoisted_26, __mf_5(item.created) + " 入库", 1))
-                            : (__mf_16(), __mf_10("span", _hoisted_27, __mf_5(item.year || '—'), 1))
+                            ? (__mf_16(), __mf_10("span", _hoisted_36, __mf_5(item.created) + " 入库", 1))
+                            : (__mf_16(), __mf_10("span", _hoisted_37, __mf_5(item.year || '—'), 1))
                         ]),
                         (item.versions && item.versions.length > 1)
-                          ? (__mf_16(), __mf_10("div", _hoisted_28, [
+                          ? (__mf_16(), __mf_10("div", _hoisted_38, [
                               (__mf_16(true), __mf_10(__mf_6, null, __mf_17(item.versions, (v) => {
                                 return (__mf_16(), __mf_8(_component_v_chip, {
                                   key: v.id,
@@ -774,7 +855,7 @@ return (_ctx, _cache) => {
                               }), 128))
                             ]))
                           : __mf_9("", true),
-                        __mf_11("div", _hoisted_29, [
+                        __mf_11("div", _hoisted_39, [
                           __mf_13(_component_v_chip, {
                             size: "x-small",
                             variant: "tonal"
@@ -798,7 +879,7 @@ return (_ctx, _cache) => {
                             : __mf_9("", true)
                         ])
                       ]),
-                      __mf_11("div", _hoisted_30, [
+                      __mf_11("div", _hoisted_40, [
                         __mf_13(_component_v_btn, {
                           size: "small",
                           color: "primary",
@@ -806,7 +887,7 @@ return (_ctx, _cache) => {
                           block: "",
                           onClick: $event => (openProbe(item))
                         }, {
-                          default: __mf_20(() => [...(_cache[20] || (_cache[20] = [
+                          default: __mf_20(() => [...(_cache[22] || (_cache[22] = [
                             __mf_12("机翻", -1)
                           ]))]),
                           _: 1
@@ -816,7 +897,7 @@ return (_ctx, _cache) => {
                   }), 128))
                 ])),
             (!searching.value && searched.value && !items.value.length)
-              ? (__mf_16(), __mf_10("div", _hoisted_31, " 没有匹配的影视条目 "))
+              ? (__mf_16(), __mf_10("div", _hoisted_41, " 没有匹配的影视条目 "))
               : __mf_9("", true)
           ]),
           _: 1
@@ -881,7 +962,7 @@ return (_ctx, _cache) => {
                     }))
                   : __mf_9("", true),
                 (probeLoading.value)
-                  ? (__mf_16(), __mf_10("div", _hoisted_32, [
+                  ? (__mf_16(), __mf_10("div", _hoisted_42, [
                       __mf_13(_component_v_progress_circular, {
                         indeterminate: "",
                         color: "primary"
@@ -889,8 +970,8 @@ return (_ctx, _cache) => {
                     ]))
                   : __mf_9("", true),
                 (!probeLoading.value && probeVersions.value.length > 1)
-                  ? (__mf_16(), __mf_10("div", _hoisted_33, [
-                      __mf_11("div", _hoisted_34, " 这个影片有 " + __mf_5(probeVersions.value.length) + " 个版本，选择要翻译的： ", 1),
+                  ? (__mf_16(), __mf_10("div", _hoisted_43, [
+                      __mf_11("div", _hoisted_44, " 这个影片有 " + __mf_5(probeVersions.value.length) + " 个版本，选择要翻译的： ", 1),
                       (__mf_16(true), __mf_10(__mf_6, null, __mf_17(probeVersions.value, (v) => {
                         return (__mf_16(), __mf_8(_component_v_checkbox, {
                           key: v.id,
@@ -902,10 +983,10 @@ return (_ctx, _cache) => {
                           class: "version-item"
                         }, {
                           label: __mf_20(() => [
-                            __mf_11("span", _hoisted_35, [
+                            __mf_11("span", _hoisted_45, [
                               __mf_12(__mf_5(v.label) + " ", 1),
                               (v.size)
-                                ? (__mf_16(), __mf_10("span", _hoisted_36, __mf_5(fmtSize(v.size)), 1))
+                                ? (__mf_16(), __mf_10("span", _hoisted_46, __mf_5(fmtSize(v.size)), 1))
                                 : __mf_9("", true),
                               (v.has_cn)
                                 ? (__mf_16(), __mf_8(_component_v_chip, {
@@ -915,7 +996,7 @@ return (_ctx, _cache) => {
                                     variant: "tonal",
                                     class: "ms-2"
                                   }, {
-                                    default: __mf_20(() => [...(_cache[21] || (_cache[21] = [
+                                    default: __mf_20(() => [...(_cache[23] || (_cache[23] = [
                                       __mf_12("已有中文", -1)
                                     ]))]),
                                     _: 1
@@ -928,7 +1009,7 @@ return (_ctx, _cache) => {
                                       variant: "tonal",
                                       class: "ms-2"
                                     }, {
-                                      default: __mf_20(() => [...(_cache[22] || (_cache[22] = [
+                                      default: __mf_20(() => [...(_cache[24] || (_cache[24] = [
                                         __mf_12("已翻译", -1)
                                       ]))]),
                                       _: 1
@@ -956,7 +1037,7 @@ return (_ctx, _cache) => {
                     }))
                   : __mf_9("", true),
                 (!probeLoading.value && selectedExisting.value > 0)
-                  ? (__mf_16(), __mf_10("div", _hoisted_37, [
+                  ? (__mf_16(), __mf_10("div", _hoisted_47, [
                       __mf_13(_component_v_switch, {
                         modelValue: forceRetranslate.value,
                         "onUpdate:modelValue": _cache[5] || (_cache[5] = $event => ((forceRetranslate).value = $event)),
@@ -987,10 +1068,10 @@ return (_ctx, _cache) => {
                             disabled: track.bitmap
                           }, {
                             label: __mf_20(() => [
-                              __mf_11("span", _hoisted_38, [
+                              __mf_11("span", _hoisted_48, [
                                 __mf_12(" #" + __mf_5(track.index) + " · " + __mf_5(track.lang || '未知语言') + " ", 1),
                                 (track.title)
-                                  ? (__mf_16(), __mf_10("span", _hoisted_39, __mf_5(track.title), 1))
+                                  ? (__mf_16(), __mf_10("span", _hoisted_49, __mf_5(track.title), 1))
                                   : __mf_9("", true),
                                 (track.bitmap)
                                   ? (__mf_16(), __mf_8(_component_v_chip, {
@@ -1000,7 +1081,7 @@ return (_ctx, _cache) => {
                                       variant: "tonal",
                                       class: "ml-2"
                                     }, {
-                                      default: __mf_20(() => [...(_cache[23] || (_cache[23] = [
+                                      default: __mf_20(() => [...(_cache[25] || (_cache[25] = [
                                         __mf_12("图形字幕", -1)
                                       ]))]),
                                       _: 1
@@ -1021,14 +1102,14 @@ return (_ctx, _cache) => {
             __mf_13(_component_v_card_actions, { class: "px-4 pb-3" }, {
               default: __mf_20(() => [
                 (!probeLoading.value)
-                  ? (__mf_16(), __mf_10("span", _hoisted_40, "加入队列后在后台运行，可以关掉页面"))
+                  ? (__mf_16(), __mf_10("span", _hoisted_50, "加入队列后在后台运行，可以关掉页面"))
                   : __mf_9("", true),
                 __mf_13(_component_v_spacer),
                 __mf_13(_component_v_btn, {
                   variant: "text",
                   onClick: _cache[7] || (_cache[7] = $event => (probeDialog.value = false))
                 }, {
-                  default: __mf_20(() => [...(_cache[24] || (_cache[24] = [
+                  default: __mf_20(() => [...(_cache[26] || (_cache[26] = [
                     __mf_12("取消", -1)
                   ]))]),
                   _: 1
@@ -1038,7 +1119,7 @@ return (_ctx, _cache) => {
                   loading: starting.value,
                   onClick: confirmTranslate
                 }, {
-                  default: __mf_20(() => [...(_cache[25] || (_cache[25] = [
+                  default: __mf_20(() => [...(_cache[27] || (_cache[27] = [
                     __mf_12("开始翻译", -1)
                   ]))]),
                   _: 1
@@ -1062,17 +1143,17 @@ return (_ctx, _cache) => {
           default: __mf_20(() => [
             __mf_13(_component_v_card_item, null, {
               default: __mf_20(() => [
-                __mf_11("div", _hoisted_41, [
+                __mf_11("div", _hoisted_51, [
                   __mf_13(_component_v_icon, {
                     color: "success",
                     size: "22"
                   }, {
-                    default: __mf_20(() => [...(_cache[26] || (_cache[26] = [
+                    default: __mf_20(() => [...(_cache[28] || (_cache[28] = [
                       __mf_12("mdi-check-circle", -1)
                     ]))]),
                     _: 1
                   }),
-                  _cache[27] || (_cache[27] = __mf_11("span", { class: "started-title" }, "已转入后台翻译", -1))
+                  _cache[29] || (_cache[29] = __mf_11("span", { class: "started-title" }, "已转入后台翻译", -1))
                 ]),
                 __mf_13(_component_v_card_subtitle, { class: "text-caption" }, {
                   default: __mf_20(() => [
@@ -1085,12 +1166,12 @@ return (_ctx, _cache) => {
             }),
             __mf_13(_component_v_card_text, null, {
               default: __mf_20(() => [
-                __mf_11("div", _hoisted_42, [
-                  _cache[28] || (_cache[28] = __mf_12(" 预计 ", -1)),
+                __mf_11("div", _hoisted_52, [
+                  _cache[30] || (_cache[30] = __mf_12(" 预计 ", -1)),
                   __mf_11("b", null, __mf_5(startedInfo.value?.eta_low) + "～" + __mf_5(startedInfo.value?.eta_high) + " 分钟", 1),
-                  _cache[29] || (_cache[29] = __mf_12("完成， 大概 ", -1)),
+                  _cache[31] || (_cache[31] = __mf_12("完成， 大概 ", -1)),
                   __mf_11("b", null, __mf_5(finishClock.value), 1),
-                  _cache[30] || (_cache[30] = __mf_12(" 前后就能在媒体库里看到中文字幕 ", -1))
+                  _cache[32] || (_cache[32] = __mf_12(" 前后就能在媒体库里看到中文字幕 ", -1))
                 ]),
                 __mf_13(_component_v_alert, {
                   type: "info",
@@ -1098,23 +1179,23 @@ return (_ctx, _cache) => {
                   density: "compact",
                   class: "mt-3"
                 }, {
-                  default: __mf_20(() => [...(_cache[31] || (_cache[31] = [
+                  default: __mf_20(() => [...(_cache[33] || (_cache[33] = [
                     __mf_12(" 可以关掉这个页面去做别的。翻译完成后会通过 MoviePilot 通知你， 字幕会自动写好并刷新媒体库，直接去观影就行。 ", -1)
                   ]))]),
                   _: 1
                 }),
                 (startedInfo.value && startedInfo.value.position > 1)
-                  ? (__mf_16(), __mf_10("div", _hoisted_43, " 前面还有 " + __mf_5(startedInfo.value.position - 1) + " 个任务在排队，实际等待会更久 ", 1))
+                  ? (__mf_16(), __mf_10("div", _hoisted_53, " 前面还有 " + __mf_5(startedInfo.value.position - 1) + " 个任务在排队，实际等待会更久 ", 1))
                   : __mf_9("", true),
                 (runningThis.value)
-                  ? (__mf_16(), __mf_10("div", _hoisted_44, [
-                      __mf_11("div", _hoisted_45, [
-                        __mf_11("span", _hoisted_46, __mf_5(stageText.value), 1)
+                  ? (__mf_16(), __mf_10("div", _hoisted_54, [
+                      __mf_11("div", _hoisted_55, [
+                        __mf_11("span", _hoisted_56, __mf_5(stageText.value), 1)
                       ]),
-                      __mf_11("div", _hoisted_47, [
-                        __mf_11("span", _hoisted_48, __mf_5(current.value.current || ''), 1),
+                      __mf_11("div", _hoisted_57, [
+                        __mf_11("span", _hoisted_58, __mf_5(current.value.current || ''), 1),
                         (current.value.eta)
-                          ? (__mf_16(), __mf_10("span", _hoisted_49, "还剩约 " + __mf_5(fmt(current.value.eta)), 1))
+                          ? (__mf_16(), __mf_10("span", _hoisted_59, "还剩约 " + __mf_5(fmt(current.value.eta)), 1))
                           : __mf_9("", true)
                       ]),
                       __mf_13(_component_v_progress_linear, {
@@ -1123,15 +1204,15 @@ return (_ctx, _cache) => {
                         rounded: "",
                         class: "my-2"
                       }, null, 8, ["model-value"]),
-                      __mf_11("div", _hoisted_50, [
+                      __mf_11("div", _hoisted_60, [
                         (current.value.lines_total)
-                          ? (__mf_16(), __mf_10("span", _hoisted_51, "第 " + __mf_5(current.value.lines_done) + "/" + __mf_5(current.value.lines_total) + " 行", 1))
+                          ? (__mf_16(), __mf_10("span", _hoisted_61, "第 " + __mf_5(current.value.lines_done) + "/" + __mf_5(current.value.lines_total) + " 行", 1))
                           : __mf_9("", true),
                         (current.value.total > 1)
-                          ? (__mf_16(), __mf_10("span", _hoisted_52, "第 " + __mf_5(current.value.done) + "/" + __mf_5(current.value.total) + " 集", 1))
+                          ? (__mf_16(), __mf_10("span", _hoisted_62, "第 " + __mf_5(current.value.done) + "/" + __mf_5(current.value.total) + " 集", 1))
                           : __mf_9("", true),
                         (current.value.elapsed !== undefined)
-                          ? (__mf_16(), __mf_10("span", _hoisted_53, "已用 " + __mf_5(fmt(current.value.elapsed)), 1))
+                          ? (__mf_16(), __mf_10("span", _hoisted_63, "已用 " + __mf_5(fmt(current.value.elapsed)), 1))
                           : __mf_9("", true)
                       ])
                     ]))
@@ -1145,7 +1226,7 @@ return (_ctx, _cache) => {
                   variant: "text",
                   onClick: _cache[9] || (_cache[9] = $event => (startedDialog.value = false))
                 }, {
-                  default: __mf_20(() => [...(_cache[32] || (_cache[32] = [
+                  default: __mf_20(() => [...(_cache[34] || (_cache[34] = [
                     __mf_12("留在这里看进度", -1)
                   ]))]),
                   _: 1
@@ -1155,7 +1236,7 @@ return (_ctx, _cache) => {
                   color: "primary",
                   onClick: _cache[10] || (_cache[10] = $event => (startedDialog.value = false))
                 }, {
-                  default: __mf_20(() => [...(_cache[33] || (_cache[33] = [
+                  default: __mf_20(() => [...(_cache[35] || (_cache[35] = [
                     __mf_12("后台运行", -1)
                   ]))]),
                   _: 1
@@ -1181,7 +1262,7 @@ return (_ctx, _cache) => {
             __mf_13(_component_v_card_item, null, {
               default: __mf_20(() => [
                 __mf_13(_component_v_card_title, { class: "text-body-1 font-weight-bold" }, {
-                  default: __mf_20(() => [...(_cache[34] || (_cache[34] = [
+                  default: __mf_20(() => [...(_cache[36] || (_cache[36] = [
                     __mf_12("最近任务", -1)
                   ]))]),
                   _: 1
@@ -1206,13 +1287,13 @@ return (_ctx, _cache) => {
                       ]),
                       _: 2
                     }, 1032, ["color"]),
-                    __mf_11("span", _hoisted_54, __mf_5(task.title), 1),
-                    __mf_11("span", _hoisted_55, __mf_5(resultText(task)), 1),
-                    __mf_11("span", _hoisted_56, __mf_5(task.finished), 1)
+                    __mf_11("span", _hoisted_64, __mf_5(task.title), 1),
+                    __mf_11("span", _hoisted_65, __mf_5(resultText(task)), 1),
+                    __mf_11("span", _hoisted_66, __mf_5(task.finished), 1)
                   ]))
                 }), 128)),
                 (!history.value.length)
-                  ? (__mf_16(), __mf_10("div", _hoisted_57, "还没有任务记录"))
+                  ? (__mf_16(), __mf_10("div", _hoisted_67, "还没有任务记录"))
                   : __mf_9("", true)
               ]),
               _: 1
@@ -1228,6 +1309,6 @@ return (_ctx, _cache) => {
 }
 
 };
-const Page = /*#__PURE__*/_export_sfc(_sfc_main, [['__scopeId',"data-v-d9e5b9be"]]);
+const Page = /*#__PURE__*/_export_sfc(_sfc_main, [['__scopeId',"data-v-fcb1df2b"]]);
 
 export { Page as default };
